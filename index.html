@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#FBFAF8" id="theme-color-meta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life Planner">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235B4FCF'/%3E%3Cpath d='M55 92l22 22 48-52' stroke='white' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Life Planner</title>
+<style>
+  :root {
+    --bg:#FBFAF8; --surface:#FFFFFF; --surface-2:#F4F2EF; --surface-3:#EAE7E1;
+    --text:#1B1B18; --text-2:#6B6A65; --text-3:#A09E97;
+    --border:#EAE7E1; --border-2:#DCD8D0;
+    --purple:#5B4FCF; --purple-bg:#EDEBFB;
+    --teal:#1A9B73; --teal-bg:#E0F3EC;
+    --coral:#D8572E; --coral-bg:#FBE9E2;
+    --blue:#2A78C2; --blue-bg:#E4EFFA;
+    --amber:#B0760F; --amber-bg:#FAEEDA;
+    --green:#3B7D11; --green-bg:#EAF3DE;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+    --shadow-sheet:0 -8px 40px rgba(0,0,0,.18);
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+    --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,Roboto,sans-serif;
+    --nav-h:64px;
+  }
+  html[data-theme="dark"] {
+    --bg:#121214; --surface:#1C1C20; --surface-2:#26262B; --surface-3:#33333A;
+    --text:#ECEBE7; --text-2:#A4A29B; --text-3:#6E6D68;
+    --border:#2B2B30; --border-2:#3A3A41;
+    --purple:#8B81E8; --purple-bg:#2A2552;
+    --teal:#3FBE93; --teal-bg:#16352B;
+    --coral:#E8835F; --coral-bg:#3A211A;
+    --blue:#5FA3DD; --blue-bg:#1A2C3C;
+    --amber:#D5A040; --amber-bg:#352A14;
+    --green:#7BAE4A; --green-bg:#222D17;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.4);
+    --shadow-sheet:0 -8px 40px rgba(0,0,0,.6);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; }
+  body {
+    font-family:var(--font); background:var(--bg); color:var(--text);
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+    font-size:15px; line-height:1.45;
+  }
+  button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  input,textarea,select { font-family:inherit; font-size:16px; color:var(--text); }
+  ::-webkit-scrollbar { width:0; height:0; }
+
+  /* ---------- layout ---------- */
+  .app { max-width:560px; margin:0 auto; min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column; }
+  .scroll {
+    flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:0 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+  }
+
+  /* ---------- header ---------- */
+  .hdr {
+    padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;
+    display:flex; align-items:center; gap:10px;
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+  }
+  .hdr-title { flex:1; }
+  .hdr-title h1 { margin:0; font-size:19px; font-weight:700; letter-spacing:-.02em; }
+  .hdr-title p { margin:1px 0 0; font-size:12px; color:var(--text-3); font-weight:500; }
+  .icon-btn {
+    width:38px; height:38px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; background:var(--surface-2); color:var(--text-2);
+    transition:transform .12s, background .15s; flex-shrink:0;
+  }
+  .icon-btn:active { transform:scale(.9); }
+
+  /* ---------- bottom nav ---------- */
+  .nav {
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    max-width:560px; margin:0 auto;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+    display:flex; padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);
+    backdrop-filter:saturate(180%) blur(20px);
+  }
+  .nav-item {
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:6px 2px; border-radius:var(--r-md); color:var(--text-3);
+    transition:color .15s; font-size:10px; font-weight:600; letter-spacing:.01em;
+  }
+  .nav-item.active { color:var(--purple); }
+  .nav-item .ic { transition:transform .18s cubic-bezier(.34,1.56,.64,1); }
+  .nav-item.active .ic { transform:translateY(-2px) scale(1.08); }
+
+  /* ---------- panels ---------- */
+  .panel { display:none; animation:fade .25s ease; }
+  .panel.active { display:block; }
+  @keyframes fade { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .ic { width:22px; height:22px; flex-shrink:0; }
+  .ic.sm { width:18px; height:18px; }
+  .ic.xs { width:15px; height:15px; }
+
+  .section-label {
+    font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--text-3); margin:22px 2px 9px; display:flex; align-items:center;
+    justify-content:space-between;
+  }
+  .add-link {
+    font-size:11px; font-weight:700; color:var(--purple); letter-spacing:.02em;
+    display:flex; align-items:center; gap:3px; padding:3px 6px; border-radius:6px;
+    background:var(--purple-bg); text-transform:none;
+  }
+  .add-link:active { transform:scale(.94); }
+
+  /* ---------- day nav ---------- */
+  .day-nav { display:flex; align-items:center; justify-content:space-between; margin-top:6px; }
+  .day-nav .icon-btn { background:var(--surface); border:1px solid var(--border); }
+  .day-center { text-align:center; }
+  .day-center h2 { margin:0; font-size:17px; font-weight:700; letter-spacing:-.01em; }
+  .day-center p { margin:1px 0 0; font-size:12px; color:var(--text-3); font-weight:500; }
+  .today-btn {
+    font-size:10px; font-weight:700; color:var(--purple); background:var(--purple-bg);
+    padding:2px 8px; border-radius:20px; margin-top:3px; display:inline-block;
+  }
+
+  .week-strip { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:14px 0 6px; }
+  .day-chip {
+    padding:8px 2px 6px; border-radius:var(--r-md); border:1px solid var(--border);
+    background:var(--surface); text-align:center; transition:transform .1s;
+  }
+  .day-chip:active { transform:scale(.93); }
+  .day-chip.today { border-color:var(--purple); }
+  .day-chip.selected { background:var(--text); border-color:var(--text); }
+  .day-chip.selected .dc-name,.day-chip.selected .dc-num { color:var(--bg); }
+  .dc-name { font-size:10px; color:var(--text-3); margin:0; font-weight:600; }
+  .dc-num { font-size:14px; font-weight:700; margin:1px 0 0; }
+  .dc-ring { height:3px; width:60%; margin:4px auto 0; border-radius:2px; background:var(--surface-3); overflow:hidden; }
+  .dc-ring i { display:block; height:100%; background:var(--teal); border-radius:2px; }
+  .day-chip.selected .dc-ring { background:rgba(255,255,255,.2); }
+
+  /* ---------- progress ring ---------- */
+  .ring-card {
+    display:flex; align-items:center; gap:16px; background:var(--surface);
+    border:1px solid var(--border); border-radius:var(--r-lg); padding:16px;
+    margin-top:14px; box-shadow:var(--shadow);
+  }
+  .ring-wrap { position:relative; width:72px; height:72px; flex-shrink:0; }
+  .ring-wrap svg { transform:rotate(-90deg); }
+  .ring-pct {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:18px; font-weight:800; letter-spacing:-.02em;
+  }
+  .ring-info { flex:1; }
+  .ring-info h3 { margin:0; font-size:15px; font-weight:700; }
+  .ring-info p { margin:2px 0 0; font-size:12px; color:var(--text-2); }
+  .mini-stats { display:flex; gap:14px; margin-top:8px; }
+  .mini-stat { font-size:11px; color:var(--text-3); font-weight:600; display:flex; align-items:center; gap:4px; }
+  .mini-stat b { color:var(--text); font-size:12px; }
+  .next-up {
+    display:flex; align-items:center; gap:11px; margin-top:14px;
+    background:var(--purple-bg); border-radius:var(--r-md); padding:11px 13px;
+  }
+  .next-up .ic { color:var(--purple); flex-shrink:0; }
+  .next-up > div { min-width:0; }
+  .next-up b { font-size:13.5px; font-weight:700; display:block;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .next-up span { font-size:11.5px; color:var(--text-2); font-weight:600; }
+  .settings-row select {
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--r-sm); padding:8px 9px; font-weight:600; font-size:13px;
+  }
+  .holiday-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-lg); padding:14px; margin-bottom:10px; box-shadow:var(--shadow);
+  }
+  .holiday-card.past { opacity:.55; }
+  .hol-head { display:flex; align-items:center; gap:10px; }
+  .hol-title { flex:1; min-width:0; }
+  .hol-title h4 { margin:0; font-size:15px; font-weight:700; }
+  .hol-title p { margin:3px 0 0; font-size:11.5px; color:var(--text-2);
+    font-weight:600; display:flex; align-items:center; gap:4px; }
+  .hol-title p .ic { width:13px; height:13px; color:var(--text-3); }
+  .hol-meta { display:flex; align-items:center; gap:8px; margin-top:11px; flex-wrap:wrap; }
+  .hol-meta > span:first-child { font-size:12px; color:var(--text-2); font-weight:600; }
+  .hol-badge { font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px;
+    background:var(--surface-2); color:var(--text-3); }
+  .hol-badge.soon { background:var(--amber-bg); color:var(--amber); }
+  .hol-badge.now { background:var(--teal-bg); color:var(--teal); }
+  .hol-notes { font-size:12.5px; color:var(--text-2); margin:11px 0 0; line-height:1.5;
+    white-space:pre-wrap; }
+  .hol-check-head { font-size:11px; font-weight:700; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--text-3); margin:15px 0 6px; }
+  .hol-todo { display:flex; align-items:center; gap:9px; padding:7px 0; }
+  .hol-todo.done span { text-decoration:line-through; color:var(--text-3); }
+  .hol-todo span { flex:1; font-size:13.5px; }
+  .chk-sm { width:21px; height:21px; border-radius:6px; border:2px solid var(--border-2);
+    display:flex; align-items:center; justify-content:center; color:transparent;
+    flex-shrink:0; transition:all .15s; }
+  .chk-sm:active { transform:scale(.85); }
+  .hol-todo.done .chk-sm { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .hol-todo-del { color:var(--text-3); padding:3px; flex-shrink:0; }
+  .hol-add { display:flex; gap:7px; margin-top:9px; }
+  .hol-add input { flex:1; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--r-sm); padding:9px 11px; font-size:16px; min-width:0; }
+  .hol-add input:focus { outline:none; border-color:var(--purple); }
+  .hol-add-btn { width:40px; border-radius:var(--r-sm); background:var(--purple);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:transform .1s; }
+  .hol-add-btn:active { transform:scale(.92); }
+
+  /* ---------- block rows ---------- */
+  .block {
+    display:flex; align-items:center; gap:11px; padding:11px 13px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-md); margin-bottom:7px; transition:opacity .2s, transform .1s;
+  }
+  .block:active { transform:scale(.985); }
+  .block.accent-purple { border-left:3px solid var(--purple); }
+  .block.accent-teal { border-left:3px solid var(--teal); }
+  .block.accent-coral { border-left:3px solid var(--coral); }
+  .block.accent-blue { border-left:3px solid var(--blue); }
+  .block.accent-amber { border-left:3px solid var(--amber); }
+  .block.done { opacity:.5; }
+  .block.done .b-title { text-decoration:line-through; }
+  .b-icon {
+    width:34px; height:34px; border-radius:9px; display:flex; align-items:center;
+    justify-content:center; flex-shrink:0;
+  }
+  .b-body { flex:1; min-width:0; }
+  .b-title { margin:0; font-size:14px; font-weight:600; }
+  .b-sub { margin:2px 0 0; font-size:11.5px; color:var(--text-2); }
+  .b-time { font-size:11px; color:var(--text-3); font-weight:600; white-space:nowrap; }
+  .b-edit { color:var(--text-3); padding:4px; margin:-4px; border-radius:6px; }
+  .b-edit:active { background:var(--surface-2); }
+  .chk {
+    width:24px; height:24px; border-radius:50%; border:2px solid var(--border-2);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    color:transparent; transition:all .15s;
+  }
+  .block.done .chk { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .chk:active { transform:scale(.85); }
+
+  /* ---------- progress bar ---------- */
+  .pbar-track { height:7px; background:var(--surface-3); border-radius:4px; overflow:hidden; }
+  .pbar-fill { height:100%; background:var(--teal); border-radius:4px; transition:width .35s cubic-bezier(.22,.61,.36,1); }
+
+  /* ---------- notes ---------- */
+  .note-area {
+    width:100%; min-height:92px; font-size:14px; color:var(--text);
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-md); padding:12px; resize:vertical; line-height:1.5;
+  }
+  .note-area:focus { outline:none; border-color:var(--purple); }
+
+  /* ---------- metric grid ---------- */
+  .metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:8px; }
+  .metric-grid.c2 { grid-template-columns:1fr 1fr; }
+  .metric-grid.c3 { grid-template-columns:1fr 1fr 1fr; }
+  .metric {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-md); padding:12px;
+  }
+  .metric-label { font-size:10.5px; color:var(--text-3); margin:0; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em; }
+  .metric-value { font-size:21px; font-weight:800; margin:3px 0 0; letter-spacing:-.02em; }
+  .metric-sub { font-size:11px; color:var(--text-3); margin:1px 0 0; font-weight:500; }
+
+  /* ---------- diet ---------- */
+  .summary-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg);
+    padding:14px; box-shadow:var(--shadow); margin-top:4px;
+  }
+  .sum-row { display:flex; gap:8px; }
+  .sum-item { flex:1; text-align:center; }
+  .sum-big { font-size:18px; font-weight:800; margin:0; letter-spacing:-.02em; }
+  .sum-lbl { font-size:10px; color:var(--text-3); margin:1px 0 0; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em; }
+  .sum-bars { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .sum-bar-row { }
+  .sum-bar-top { display:flex; justify-content:space-between; font-size:11px;
+    color:var(--text-2); margin-bottom:3px; font-weight:600; }
+  .sum-track { height:6px; background:var(--surface-3); border-radius:3px; overflow:hidden; }
+  .sum-track i { display:block; height:100%; border-radius:3px; transition:width .35s; }
+
+  .meal-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md);
+    padding:13px; margin-bottom:8px; transition:transform .1s;
+  }
+  .meal-card.eaten { background:var(--teal-bg); border-color:transparent; }
+  .meal-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+  .meal-head .b-icon { width:30px; height:30px; }
+  .meal-title { flex:1; }
+  .meal-title h4 { margin:0; font-size:13.5px; font-weight:700; }
+  .meal-title p { margin:1px 0 0; font-size:11px; color:var(--text-3); font-weight:500; }
+  .meal-desc { font-size:12.5px; color:var(--text-2); margin:0 0 9px; }
+  .macro-row { display:flex; gap:6px; }
+  .macro { flex:1; background:var(--surface-2); border-radius:7px; padding:6px 4px; text-align:center; }
+  .meal-card.eaten .macro { background:rgba(0,0,0,.05); }
+  html[data-theme="dark"] .meal-card.eaten .macro { background:rgba(255,255,255,.06); }
+  .macro-val { font-size:13px; font-weight:700; margin:0; }
+  .macro-lbl { font-size:9px; color:var(--text-3); margin:0; font-weight:600; text-transform:uppercase; }
+
+  /* ---------- water ---------- */
+  .water-grid { display:flex; gap:7px; flex-wrap:wrap; }
+  .water-cup {
+    width:38px; height:42px; border-radius:8px 8px 11px 11px; border:2px solid var(--border-2);
+    display:flex; align-items:flex-end; justify-content:center; position:relative;
+    overflow:hidden; transition:transform .1s; background:var(--surface);
+  }
+  .water-cup:active { transform:scale(.88); }
+  .water-cup i {
+    position:absolute; left:0; right:0; bottom:0; background:var(--blue);
+    transition:height .25s cubic-bezier(.22,.61,.36,1);
+  }
+  .water-cup .ic { position:relative; z-index:1; color:var(--text-3); margin-bottom:5px; transition:color .2s; }
+  .water-cup.filled .ic { color:#fff; }
+
+  /* ---------- workout ---------- */
+  .ex-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md);
+    padding:4px 13px; margin-bottom:8px;
+  }
+  .ex-row {
+    display:flex; align-items:center; gap:10px; padding:11px 0;
+    border-top:1px solid var(--border);
+  }
+  .ex-row:first-child { border-top:none; }
+  .ex-row.done .ex-name { text-decoration:line-through; color:var(--text-3); }
+  .ex-name { flex:1; font-size:14px; font-weight:600; }
+  .ex-sets { font-size:12px; color:var(--text-2); font-weight:600; }
+
+  /* ---------- podcasts ---------- */
+  .pod-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md);
+    padding:12px; margin-bottom:8px; display:flex; gap:11px; align-items:flex-start;
+  }
+  .pod-icon { width:42px; height:42px; border-radius:10px; display:flex;
+    align-items:center; justify-content:center; flex-shrink:0; }
+  .pod-info { flex:1; min-width:0; }
+  .pod-info h4 { margin:0; font-size:13.5px; font-weight:700; }
+  .pod-info p { margin:2px 0 0; font-size:12px; color:var(--text-2); }
+  .pod-info .pod-meta { font-size:11px; color:var(--text-3); font-weight:500; }
+
+  /* ---------- progress / weight chart ---------- */
+  .chart-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg);
+    padding:14px; box-shadow:var(--shadow);
+  }
+  .chart-empty { text-align:center; color:var(--text-3); font-size:13px; padding:30px 10px; }
+  .weight-input-row { display:flex; gap:8px; align-items:center; margin-top:4px; }
+  .weight-input-row input {
+    flex:1; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-md); padding:12px; font-size:17px; font-weight:700;
+    text-align:center;
+  }
+  .weight-input-row input:focus { outline:none; border-color:var(--purple); }
+  .btn-primary {
+    background:var(--purple); color:#fff; font-size:14px; font-weight:700;
+    padding:12px 18px; border-radius:var(--r-md); transition:transform .1s; white-space:nowrap;
+  }
+  .btn-primary:active { transform:scale(.95); }
+  .btn-ghost {
+    background:var(--surface-2); color:var(--text); font-size:13px; font-weight:600;
+    padding:11px 14px; border-radius:var(--r-md); transition:transform .1s;
+  }
+  .btn-ghost:active { transform:scale(.96); }
+  .wlog-row {
+    display:flex; justify-content:space-between; align-items:center; padding:10px 2px;
+    border-bottom:1px solid var(--border); font-size:13px;
+  }
+  .wlog-row:last-child { border-bottom:none; }
+  .wlog-del { color:var(--text-3); padding:4px; }
+
+  .milestone-row {
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-md); margin-bottom:6px;
+  }
+  .ms-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .ms-name { flex:1; font-size:13px; font-weight:600; }
+  .ms-target { font-size:14px; font-weight:800; letter-spacing:-.02em; }
+  .ms-status { font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; }
+
+  /* ---------- streak ---------- */
+  .streak-grid { display:grid; grid-template-columns:repeat(10,1fr); gap:5px; }
+  .streak-cell {
+    aspect-ratio:1; border-radius:5px; border:1px solid var(--border);
+    background:var(--surface-2); transition:transform .1s;
+  }
+  .streak-cell:active { transform:scale(.85); }
+  .streak-cell.done { background:var(--teal); border-color:var(--teal); }
+  .streak-cell.today { border:2px solid var(--purple); }
+  .streak-cell.future { opacity:.35; }
+
+  .tip {
+    background:var(--purple-bg); border-radius:var(--r-md); padding:12px 14px;
+    margin:18px 0; font-size:12.5px; color:var(--text-2); line-height:1.5;
+    display:flex; gap:9px; align-items:flex-start;
+  }
+  .tip .ic { color:var(--purple); margin-top:1px; }
+
+  /* ---------- bottom sheet ---------- */
+  .sheet-scrim {
+    position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:50;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .sheet-scrim.open { opacity:1; pointer-events:auto; }
+  .sheet {
+    position:fixed; left:0; right:0; bottom:0; z-index:51;
+    max-width:560px; margin:0 auto;
+    background:var(--surface); border-radius:var(--r-xl) var(--r-xl) 0 0;
+    box-shadow:var(--shadow-sheet);
+    transform:translateY(110%); transition:transform .3s cubic-bezier(.22,.61,.36,1);
+    padding:8px 18px calc(env(safe-area-inset-bottom) + 20px);
+    max-height:88vh; overflow-y:auto;
+  }
+  .sheet.open { transform:translateY(0); }
+  .sheet-handle { width:36px; height:4px; border-radius:3px; background:var(--border-2);
+    margin:6px auto 14px; }
+  .sheet h3 { margin:0 0 14px; font-size:17px; font-weight:700; }
+  .field { margin-bottom:13px; }
+  .field label { display:block; font-size:11px; font-weight:700; color:var(--text-3);
+    text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
+  .field input, .field textarea, .field select {
+    width:100%; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--r-md); padding:11px 12px; font-size:16px;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus {
+    outline:none; border-color:var(--purple); }
+  .field textarea { resize:vertical; min-height:60px; line-height:1.45; }
+  .field-row { display:flex; gap:9px; }
+  .field-row .field { flex:1; }
+  .sheet-actions { display:flex; gap:9px; margin-top:6px; }
+  .sheet-actions .btn-primary { flex:1; text-align:center; }
+  .btn-danger {
+    background:var(--coral-bg); color:var(--coral); font-size:14px; font-weight:700;
+    padding:12px 16px; border-radius:var(--r-md);
+  }
+  .btn-danger:active { transform:scale(.95); }
+  .swatch-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .swatch {
+    width:34px; height:34px; border-radius:9px; border:2px solid transparent;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .swatch.sel { border-color:var(--text); }
+  .swatch .ic { color:#fff; opacity:0; }
+  .swatch.sel .ic { opacity:1; }
+
+  .settings-row {
+    display:flex; align-items:center; gap:12px; padding:13px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .settings-row:last-of-type { border-bottom:none; }
+  .settings-row .sr-label { flex:1; }
+  .settings-row .sr-label b { font-size:14px; font-weight:600; display:block; }
+  .settings-row .sr-label span { font-size:11.5px; color:var(--text-3); }
+  .settings-row input[type=number] {
+    width:74px; text-align:center; background:var(--surface-2);
+    border:1px solid var(--border); border-radius:var(--r-sm); padding:8px; font-weight:700;
+  }
+  .toggle {
+    width:46px; height:27px; border-radius:20px; background:var(--surface-3);
+    position:relative; transition:background .2s; flex-shrink:0;
+  }
+  .toggle.on { background:var(--teal); }
+  .toggle i {
+    position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%;
+    background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+  .toggle.on i { transform:translateX(19px); }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position:fixed; bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--text); color:var(--bg); font-size:13px; font-weight:600;
+    padding:10px 18px; border-radius:22px; z-index:60; opacity:0;
+    transition:opacity .2s, transform .2s; pointer-events:none; white-space:nowrap;
+    box-shadow:0 6px 24px rgba(0,0,0,.25);
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- confetti ---------- */
+  .confetti-piece {
+    position:fixed; width:9px; height:9px; z-index:55; pointer-events:none;
+    top:-12px; border-radius:2px;
+  }
+  @keyframes drop {
+    to { transform:translateY(105vh) rotate(720deg); opacity:0; }
+  }
+  .empty-hint { text-align:center; color:var(--text-3); font-size:12.5px;
+    padding:14px; font-weight:500; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="hdr-title">
+      <h1 id="hdr-h1">Today</h1>
+      <p id="hdr-sub"></p>
+    </div>
+    <button class="icon-btn" id="theme-btn" aria-label="Toggle theme"></button>
+    <button class="icon-btn" id="settings-btn" aria-label="Settings"></button>
+  </header>
+
+  <div class="scroll">
+    <!-- ============ PLANNER ============ -->
+    <section class="panel active" id="p-planner">
+      <div class="day-nav">
+        <button class="icon-btn" id="prev-day" aria-label="Previous day"></button>
+        <div class="day-center">
+          <h2 id="day-name">Monday</h2>
+          <p id="day-date"></p>
+          <span class="today-btn" id="jump-today" style="display:none">Jump to today</span>
+        </div>
+        <button class="icon-btn" id="next-day" aria-label="Next day"></button>
+      </div>
+      <div class="week-strip" id="week-strip"></div>
+      <div class="next-up" id="next-up" style="display:none"></div>
+      <div class="ring-card">
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="var(--surface-3)" stroke-width="8"/>
+            <circle id="ring-fg" cx="36" cy="36" r="30" fill="none" stroke="var(--teal)"
+              stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+          </svg>
+          <div class="ring-pct" id="ring-pct">0%</div>
+        </div>
+        <div class="ring-info">
+          <h3 id="ring-title">Let's get going</h3>
+          <p id="ring-sub">0 of 0 tasks done</p>
+          <div class="mini-stats" id="mini-stats"></div>
+        </div>
+      </div>
+
+      <div class="section-label"><span id="lbl-morning">Morning</span> <button class="add-link" data-add="morning">+ Add</button></div>
+      <div id="blocks-morning"></div>
+      <div class="section-label"><span id="lbl-office">Office</span> <button class="add-link" data-add="office">+ Add</button></div>
+      <div id="blocks-office"></div>
+      <div class="section-label"><span id="lbl-evening">Evening</span> <button class="add-link" data-add="evening">+ Add</button></div>
+      <div id="blocks-evening"></div>
+
+      <div class="section-label">Today's notes</div>
+      <textarea class="note-area" id="day-notes" placeholder="Wins, blockers, observations from today..."></textarea>
+    </section>
+
+    <!-- ============ DIET ============ -->
+    <section class="panel" id="p-diet">
+      <div class="section-label" style="margin-top:8px">Daily intake</div>
+      <div class="summary-card">
+        <div class="sum-row">
+          <div class="sum-item"><p class="sum-big" id="sum-kcal">0</p><p class="sum-lbl">kcal eaten</p></div>
+          <div class="sum-item"><p class="sum-big" id="sum-pro">0g</p><p class="sum-lbl">protein</p></div>
+          <div class="sum-item"><p class="sum-big" id="sum-carb">0g</p><p class="sum-lbl">carbs</p></div>
+          <div class="sum-item"><p class="sum-big" id="sum-fat">0g</p><p class="sum-lbl">fat</p></div>
+        </div>
+        <div class="sum-bars" id="sum-bars"></div>
+      </div>
+
+      <div class="section-label">Today's meals <button class="add-link" data-add="meal">+ Add</button></div>
+      <div id="meal-list"></div>
+
+      <div class="section-label">Water — <span id="water-goal-label"></span></div>
+      <div class="water-grid" id="water-grid"></div>
+      <p class="empty-hint" id="water-label" style="padding-top:8px">0 / 0 glasses</p>
+    </section>
+
+    <!-- ============ WORKOUT ============ -->
+    <section class="panel" id="p-workout">
+      <div class="section-label" style="margin-top:8px">Body stats</div>
+      <div class="metric-grid c2" id="workout-metrics"></div>
+
+      <div class="section-label">Weekly split</div>
+      <div id="split-list"></div>
+
+      <div class="section-label">Daily movement & commute</div>
+      <div id="commute-list"></div>
+
+      <div class="section-label">Today's strength session
+        <button class="add-link" data-add="exercise">+ Add</button></div>
+      <div class="ex-card" id="ex-list"></div>
+
+      <div class="section-label">Post-workout checklist</div>
+      <div id="postwo-list"></div>
+    </section>
+
+    <!-- ============ PODCASTS ============ -->
+    <section class="panel" id="p-podcasts">
+      <div class="section-label" style="margin-top:8px">Listening queue
+        <button class="add-link" data-add="podcast">+ Add</button></div>
+      <div id="pod-list"></div>
+    </section>
+
+    <!-- ============ PROGRESS ============ -->
+    <section class="panel" id="p-progress">
+      <div class="section-label" style="margin-top:8px">Weight trend</div>
+      <div class="chart-card">
+        <div id="weight-chart"></div>
+        <div class="weight-input-row">
+          <input type="number" id="weight-input" placeholder="Today's weight" step="0.1" inputmode="decimal">
+          <button class="btn-primary" id="log-weight">Log</button>
+        </div>
+      </div>
+      <div id="weight-log"></div>
+
+      <div class="section-label">6-month milestones</div>
+      <div id="milestone-list"></div>
+
+      <div class="section-label">Habit streak — <span id="streak-count">0 days</span></div>
+      <div class="streak-grid" id="streak-grid"></div>
+      <p class="empty-hint" style="padding-top:8px">Tap a day to mark your habits complete</p>
+
+      <div class="section-label">This week's wins</div>
+      <div id="weekly-list"></div>
+
+      <div class="tip">
+        <span id="tip-icon"></span>
+        <span>Weigh in every Monday morning, same time, before eating. That's your true weekly number — daily fluctuations are mostly water.</span>
+      </div>
+    </section>
+
+    <!-- ============ HOLIDAY ============ -->
+    <section class="panel" id="p-holiday">
+      <div class="section-label" style="margin-top:8px">Planned trips & time off
+        <button class="add-link" data-add="holiday">+ Add</button></div>
+      <div id="holiday-list"></div>
+    </section>
+  </div>
+
+  <nav class="nav" id="nav"></nav>
+</div>
+
+<div class="sheet-scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   LIFE PLANNER — standalone offline PWA. All data in localStorage.
+   ============================================================ */
+
+/* ---------- icons (inline SVG, fully offline) ---------- */
+const P = {
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/>',
+  salad:'<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 12c-.5-3 1-5 3.5-5.5M14 12c.5-2.5 2.5-4 5-3.5M11 12c0-2.5-2-4-4.5-3.5"/>',
+  barbell:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+  headphones:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/>',
+  chart:'<path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M7 14l4-5 3 3 5-7"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  droplet:'<path d="M12 3c4 5 6.5 8.5 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8 12 3z"/>',
+  cup:'<path d="M5 8h12l-1 11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M17 9h2.5a2 2 0 0 1 0 4H17"/>',
+  bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2.5 2-2.5M13 7c.5-1.5 2-2 3-1.5"/>',
+  fish:'<path d="M3 12c4-5.5 13-5.5 17 0-4 5.5-13 5.5-17 0z"/><path d="M16 12l5-3.5v7z"/><circle cx="8" cy="11" r=".9" fill="currentColor"/>',
+  egg:'<path d="M12 3c4.2 0 6.5 6.2 6.5 10.5A6.5 6.5 0 0 1 5.5 13C5.5 9 8 3 12 3z"/>',
+  brain:'<path d="M9 19h6M10 22h4M12 2.5a6.5 6.5 0 0 1 4.3 11.3c-.8.8-1.3 1.5-1.3 3.2H9c0-1.7-.5-2.4-1.3-3.2A6.5 6.5 0 0 1 12 2.5z"/>',
+  users:'<circle cx="9" cy="9" r="3.2"/><path d="M3 19.5c0-3.3 3-5.3 6-5.3s6 2 6 5.3"/><path d="M16 6.2a3.2 3.2 0 0 1 0 6.1M21.5 19.5c0-2.6-1.5-4.2-3.8-4.8"/>',
+  briefcase:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V6.2A2.2 2.2 0 0 1 10.7 4h2.6a2.2 2.2 0 0 1 2.2 2.2V8M3 13.5h18"/>',
+  alarm:'<circle cx="12" cy="13.5" r="7.2"/><path d="M12 10v3.8l2.4 1.7M8.5 3L4.7 6M15.5 3l3.8 3"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 4-6.2 8-6.2s8 2 8 6.2"/>',
+  pencil:'<path d="M4 20h4L20.5 7.5l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  music:'<path d="M9 18V5l11-2.2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  book:'<path d="M5 4h11a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2z"/><path d="M5 19a2 2 0 0 1 2-2h11"/>',
+  trash:'<path d="M5 7h14M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M19.5 12a7.5 7.5 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3l-.4-2.6h-4l-.4 2.6a7.6 7.6 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.06-.43.1-.86.1-1.3z"/>',
+  download:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  upload:'<path d="M12 20V8M7 13l5-5 5 5M5 4h14"/>',
+  flame:'<path d="M12 3c3.5 4 5.5 6.5 5.5 9.5a5.5 5.5 0 0 1-11 0c0-1.2.5-2.3 1.6-3.3.1 1.4 1.2 2.3 2.4 2.3 0-3.3.5-5.5 1.5-8.5z"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>',
+  sparkles:'<path d="M12 3.5l1.8 4.7 4.7 1.8-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  bed:'<path d="M3 19V7M3 13h18v6M21 19v-4a3 3 0 0 0-3-3H10v4M7 11.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chevL:'<path d="M15 5l-7 7 7 7"/>',
+  chevR:'<path d="M9 5l7 7-7 7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  run:'<path d="M3 13h3l2.5 5L13 5l2.5 6H21"/>',
+  walk:'<circle cx="13" cy="4.5" r="2"/><path d="M11 21l1.5-6-2.5-2 1-5 3 2 3 1M10 13l-2 8M14 14l2 7"/>',
+  coffee:'<path d="M5 8h12v6.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M17 9.5h2a2 2 0 0 1 0 4h-2"/><path d="M8 4.5c-.5.7-.5 1.3 0 2M12 4.5c-.5.7-.5 1.3 0 2"/>',
+  zzz:'<path d="M5 8h6l-6 8h6M14 5h5l-5 6h5"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M9 19h6M10 14v5M14 14v5"/>',
+  scale:'<path d="M12 4v3M6 7h12M5 7l-2.5 7a3.5 3 0 0 0 7 0L7 7M17 7l-2.5 7a3.5 3 0 0 0 7 0L19 7"/>',
+  reset:'<path d="M4 12a8 8 0 1 1 2.5 5.8M4 12V7M4 12h5"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2.5H4.4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  plane:'<path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7h-4l-2 2h-3l2-4l-2-4h3l2 2h4l-2-7h3z"/>',
+  pin:'<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/>',
+  car:'<path d="M5 13l1.6-5.2A2 2 0 0 1 8.5 6.3h7a2 2 0 0 1 1.9 1.5L19 13M3.5 13h17v4.5a1 1 0 0 1-1 1H18a2 2 0 0 1-4 0h-4a2 2 0 0 1-4 0H4.5a1 1 0 0 1-1-1z"/><circle cx="8" cy="17" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="1.3" fill="currentColor" stroke="none"/>'
+};
+function svg(name, cls){
+  return '<svg class="ic '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||'')+'</svg>';
+}
+
+/* ---------- accent palette ---------- */
+const ACCENTS = {
+  purple:{cls:'accent-purple', bg:'var(--purple-bg)', fg:'var(--purple)'},
+  teal:  {cls:'accent-teal',   bg:'var(--teal-bg)',   fg:'var(--teal)'},
+  coral: {cls:'accent-coral',  bg:'var(--coral-bg)',  fg:'var(--coral)'},
+  blue:  {cls:'accent-blue',   bg:'var(--blue-bg)',   fg:'var(--blue)'},
+  amber: {cls:'accent-amber',  bg:'var(--amber-bg)',  fg:'var(--amber)'}
+};
+const ACCENT_KEYS = Object.keys(ACCENTS);
+
+/* ---------- default seed data ---------- */
+function uid(){ return 'i'+Math.random().toString(36).slice(2,9); }
+function seed(){
+  return {
+    version:2,
+    settings:{ theme:'light', name:'Anirudh', waterGoal:7, glassMl:500,
+      kcalTarget:1750, proTarget:140, carbTarget:155, fatTarget:64,
+      startWeight:81, goalWeight:61, height:165, remindLead:0, sysNotif:false },
+    schedule:{
+      morning:[
+        {id:uid(),time:'6:00 AM',title:'Wake up — no snooze',sub:'Phone across the room',icon:'alarm',accent:'teal'},
+        {id:uid(),time:'6:05 AM',title:'Hydrate + skincare',sub:'500ml water · cleanser · SPF',icon:'droplet',accent:'blue'},
+        {id:uid(),time:'6:15 AM',title:'Workout',sub:'Strength Mon/Wed/Fri · Walk other days',icon:'run',accent:'purple'},
+        {id:uid(),time:'6:55 AM',title:'Breakfast — eggs + paneer',sub:'400 kcal · 42g protein',icon:'egg',accent:'teal'},
+        {id:uid(),time:'7:30 AM',title:'Get ready + grooming',sub:'Shower · beard · minoxidil',icon:'user',accent:'amber'},
+        {id:uid(),time:'7:55 AM',title:'Commute — podcast',sub:'45 min learning in the car',icon:'headphones',accent:'blue'},
+        {id:uid(),time:'8:40 AM',title:'Protein shake + banana',sub:'180 kcal · 25g protein',icon:'cup',accent:'teal'}
+      ],
+      office:[
+        {id:uid(),time:'9:00 AM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'9:45 AM',title:'Deep work block #1',sub:'Hardest task first · no meetings',icon:'brain',accent:'purple'},
+        {id:uid(),time:'10:30 AM',title:'Scrum call',sub:'Team updates · 45 min',icon:'users',accent:'coral'},
+        {id:uid(),time:'11:00 AM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'11:15 AM',title:'Deep work block #2',sub:'Act on scrum outcomes',icon:'brain',accent:'purple'},
+        {id:uid(),time:'1:15 PM',title:'Lunch — chicken + dal + rice',sub:'550 kcal · away from desk',icon:'salad',accent:'teal'},
+        {id:uid(),time:'1:45 PM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'2:15 PM',title:'Meeting window',sub:'1:1s · reviews · escalations',icon:'users',accent:'coral'},
+        {id:uid(),time:'3:30 PM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'4:30 PM',title:'Evening snack — chana + curd',sub:'200 kcal · 13g protein',icon:'bowl',accent:'amber'},
+        {id:uid(),time:'4:45 PM',title:'Deep work block #3',sub:'Strategic work · decisions',icon:'brain',accent:'purple'},
+        {id:uid(),time:'5:15 PM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'5:45 PM',title:'Wrap-up + plan tomorrow',sub:'Top 3 tasks · close laptop',icon:'pencil',accent:'green'}
+      ],
+      evening:[
+        {id:uid(),time:'6:20 PM',title:'Commute home — music only',sub:'No work content · decompress',icon:'music',accent:'amber'},
+        {id:uid(),time:'7:30 PM',title:'Dinner — fish + roti + salad',sub:'420 kcal · 38g protein',icon:'fish',accent:'teal'},
+        {id:uid(),time:'9:30 PM',title:'Wind down — no screens',sub:'Retinol + scalp massage',icon:'moon',accent:'purple'},
+        {id:uid(),time:'10:00 PM',title:'Sleep — lights out',sub:'8 hrs → wake at 6:00 AM',icon:'bed',accent:'blue'}
+      ]
+    },
+    weekend:{
+      morning:[
+        {id:uid(),time:'7:45 AM',title:'Wake up — gentle, no alarm',sub:'Let the body wake naturally',icon:'sun',accent:'amber'},
+        {id:uid(),time:'8:00 AM',title:'Hydrate + skincare',sub:'500ml water · cleanser · SPF',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'8:30 AM',title:'Long walk or easy workout',sub:'Active recovery · 45 min outdoors',icon:'walk',accent:'teal'},
+        {id:uid(),time:'9:30 AM',title:'Relaxed breakfast',sub:'No rush · cook something you enjoy',icon:'egg',accent:'amber'},
+        {id:uid(),time:'10:15 AM',title:'Me-time — read or hobby',sub:'Book, podcast, or a personal project',icon:'book',accent:'purple'}
+      ],
+      office:[
+        {id:uid(),time:'11:30 AM',title:'Errands & chores',sub:'Groceries · home admin · life logistics',icon:'pencil',accent:'green'},
+        {id:uid(),time:'1:00 PM',title:'Lunch — out or home',sub:'Treat meal · enjoy it, no macro stress',icon:'salad',accent:'teal'},
+        {id:uid(),time:'1:45 PM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true},
+        {id:uid(),time:'2:30 PM',title:'Leisure block',sub:'Movie, gaming, music, or pure rest',icon:'music',accent:'coral'},
+        {id:uid(),time:'4:30 PM',title:'Get outdoors',sub:'A walk, a sport, or explore somewhere new',icon:'walk',accent:'teal'},
+        {id:uid(),time:'5:00 PM',title:'Hydration break',sub:'Drink ~500ml water',icon:'droplet',accent:'blue',hydration:true}
+      ],
+      evening:[
+        {id:uid(),time:'6:30 PM',title:'Social time',sub:'Friends, family, or call someone you miss',icon:'users',accent:'purple'},
+        {id:uid(),time:'8:00 PM',title:'Dinner',sub:'Relaxed · share a meal',icon:'fish',accent:'teal'},
+        {id:uid(),time:'9:30 PM',title:'Wind down — light reading',sub:'No screens · skincare · scalp massage',icon:'moon',accent:'purple'},
+        {id:uid(),time:'10:30 PM',title:'Sleep',sub:'Slightly later is fine on weekends',icon:'bed',accent:'blue'}
+      ]
+    },
+    meals:[
+      {id:uid(),name:'Breakfast',time:'6:55 AM',icon:'sun',accent:'amber',desc:'Eggs (3 whole + 2 whites) + paneer scramble + 2 roti',pro:42,carb:32,fat:18,kcal:400},
+      {id:uid(),name:'Snack',time:'8:40 AM',icon:'cup',accent:'teal',desc:'Whey protein shake + 1 small banana',pro:25,carb:28,fat:3,kcal:180},
+      {id:uid(),name:'Lunch',time:'1:15 PM',icon:'salad',accent:'green',desc:'200g chicken breast + moong dal + 100g brown rice + sabzi',pro:48,carb:60,fat:14,kcal:550},
+      {id:uid(),name:'Snack',time:'4:30 PM',icon:'bowl',accent:'amber',desc:'40g roasted chana + 150g Greek yogurt',pro:13,carb:22,fat:5,kcal:200},
+      {id:uid(),name:'Dinner',time:'7:30 PM',icon:'moon',accent:'purple',desc:'150g fish + 1 roti + cucumber tomato salad',pro:38,carb:22,fat:12,kcal:420}
+    ],
+    exercises:[
+      {id:uid(),name:'Push-ups',sets:'3 × 15 reps'},
+      {id:uid(),name:'Dumbbell rows',sets:'3 × 12 reps'},
+      {id:uid(),name:'Goblet squats',sets:'3 × 15 reps'},
+      {id:uid(),name:'Plank',sets:'3 × 45 sec'},
+      {id:uid(),name:'Romanian deadlift',sets:'3 × 12 reps'},
+      {id:uid(),name:'Band pull-aparts',sets:'2 × 20 reps'}
+    ],
+    podcasts:[
+      {id:uid(),title:'The Tim Ferriss Show',desc:'Productivity, leadership, peak performance',meta:'~1–2 hrs · commute',icon:'briefcase',accent:'purple'},
+      {id:uid(),title:'How I Built This — Guy Raz',desc:'Founder stories, business lessons',meta:'~45 min · great for managers',icon:'chart',accent:'teal'},
+      {id:uid(),title:'Manager Tools',desc:'Practical advice for managing teams',meta:'~30 min · relevant to your role',icon:'users',accent:'amber'},
+      {id:uid(),title:'Huberman Lab',desc:'Science of fitness, sleep, performance',meta:'~2 hrs · supports health goals',icon:'brain',accent:'blue'},
+      {id:uid(),title:'Atomic Habits — James Clear',desc:'Audiobook · systems behind your routine',meta:'~5.5 hrs · ~1 week of commutes',icon:'book',accent:'coral'}
+    ],
+    days:{},        // dateKey -> {done:{}, notes:'', water:0}
+    weight:[],      // [{date, val, ts}]
+    streak:{},      // dateKey -> true
+    flags:{},       // generic key -> true (weekly wins etc)
+    holidays:[]     // [{id,name,place,start,end,notes,todos:[]}]
+  };
+}
+
+/* ---------- persistence ---------- */
+const KEY='lifeplanner_v2';
+let DB;
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      DB=Object.assign(seed(), parsed);
+      DB.settings=Object.assign(seed().settings, parsed.settings||{});
+      DB.schedule=parsed.schedule||DB.schedule;
+      return;
+    }
+  }catch(e){ console.warn('load failed',e); }
+  DB=seed();
+}
+let saveTimer;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+    catch(e){ toast('Storage full or blocked'); }
+  },120);
+}
+
+/* ---------- date helpers ---------- */
+const FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function keyOf(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function dayPlus(n){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; }
+function fmtDate(d){
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+}
+function fmtShort(d){ return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}); }
+
+let offset=0; // days from today, planner
+function getDay(off){
+  const k=keyOf(dayPlus(off));
+  if(!DB.days[k]) DB.days[k]={done:{},notes:'',water:0};
+  return DB.days[k];
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },1900);
+}
+function buzz(){ if(navigator.vibrate) try{navigator.vibrate(12);}catch(e){} }
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  const dark=DB.settings.theme==='dark';
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  document.getElementById('theme-color-meta').setAttribute('content', dark?'#121214':'#FBFAF8');
+  document.getElementById('theme-btn').innerHTML=svg(dark?'sun':'moon','sm');
+}
+function toggleTheme(){
+  DB.settings.theme=DB.settings.theme==='dark'?'light':'dark';
+  applyTheme(); save();
+}
+
+/* ---------- bottom nav ---------- */
+const TABS=[
+  {id:'planner',label:'Planner',icon:'calendar'},
+  {id:'diet',label:'Diet',icon:'salad'},
+  {id:'workout',label:'Workout',icon:'barbell'},
+  {id:'podcasts',label:'Listen',icon:'headphones'},
+  {id:'progress',label:'Progress',icon:'chart'},
+  {id:'holiday',label:'Holiday',icon:'plane'}
+];
+let activeTab='planner';
+function buildNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML='';
+  TABS.forEach(function(t){
+    const b=document.createElement('button');
+    b.className='nav-item'+(t.id===activeTab?' active':'');
+    b.innerHTML=svg(t.icon,'sm')+'<span>'+t.label+'</span>';
+    b.onclick=function(){ switchTab(t.id); };
+    nav.appendChild(b);
+  });
+}
+function switchTab(id){
+  activeTab=id;
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('p-'+id).classList.add('active');
+  buildNav();
+  document.querySelector('.scroll').scrollTop=0;
+  const meta={planner:['Today','Plan your day, block by block'],
+    diet:['Nutrition','Hit your macros'],
+    workout:['Training','Build the habit'],
+    podcasts:['Listen','Learning on the move'],
+    progress:['Progress','Track the long game'],
+    holiday:['Holidays','Plan trips & time off']};
+  document.getElementById('hdr-h1').textContent=meta[id][0];
+  document.getElementById('hdr-sub').textContent=meta[id][1];
+  renderAll();
+}
+
+/* ============================================================
+   PLANNER
+   ============================================================ */
+function isWeekend(off){
+  const g=dayPlus(off||0).getDay();
+  return g===0 || g===6;
+}
+function scheduleFor(off){
+  return (isWeekend(off) && DB.weekend) ? DB.weekend : DB.schedule;
+}
+function allBlocks(off){
+  const s=scheduleFor(off||0);
+  return s.morning.concat(s.office, s.evening);
+}
+function sortByTime(list){
+  return list.slice().sort(function(a,b){
+    const ta=parseTime(a.time), tb=parseTime(b.time);
+    const va=ta?ta.h*60+ta.m:9999, vb=tb?tb.h*60+tb.m:9999;
+    return va-vb;
+  });
+}
+function renderPlanner(){
+  const d=dayPlus(offset);
+  document.getElementById('day-name').textContent=FULL[d.getDay()];
+  document.getElementById('day-date').textContent=fmtDate(d);
+  document.getElementById('jump-today').style.display=offset===0?'none':'inline-block';
+
+  renderWeekStrip();
+  const wknd=isWeekend(offset);
+  document.getElementById('lbl-office').textContent=wknd?'Daytime & leisure':'Office';
+  document.getElementById('lbl-morning').textContent=wknd?'Slow morning':'Morning';
+  ['morning','office','evening'].forEach(function(sec){
+    renderBlockSection(sec);
+  });
+  updateRing();
+  document.getElementById('day-notes').value=getDay(offset).notes||'';
+  renderNextUp();
+}
+function renderWeekStrip(){
+  const strip=document.getElementById('week-strip');
+  strip.innerHTML='';
+  const today=dayPlus(0);
+  const start=new Date(today); start.setDate(today.getDate()-today.getDay());
+  for(let i=0;i<7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const off=Math.round((d-today)/86400000);
+    const k=keyOf(d);
+    const day=DB.days[k];
+    let pct=0;
+    if(day){
+      const blocks=allBlocks(off);
+      const ids={}; blocks.forEach(function(b){ ids[b.id]=1; });
+      const done=Object.keys(day.done).filter(function(id){
+        return day.done[id] && ids[id];
+      }).length;
+      pct=blocks.length?Math.round(done/blocks.length*100):0;
+    }
+    const chip=document.createElement('div');
+    chip.className='day-chip'+(off===0?' today':'')+(off===offset?' selected':'');
+    chip.innerHTML='<p class="dc-name">'+SHORT[d.getDay()]+'</p>'+
+      '<p class="dc-num">'+d.getDate()+'</p>'+
+      '<div class="dc-ring"><i style="width:'+pct+'%"></i></div>';
+    chip.onclick=function(){ offset=off; renderPlanner(); };
+    strip.appendChild(chip);
+  }
+}
+function renderBlockSection(sec){
+  const wrap=document.getElementById('blocks-'+sec);
+  wrap.innerHTML='';
+  const day=getDay(offset);
+  const list=sortByTime(scheduleFor(offset)[sec]);
+  if(!list.length){
+    wrap.innerHTML='<p class="empty-hint">Nothing here yet — tap + Add</p>';
+    return;
+  }
+  list.forEach(function(b){
+    const done=!!day.done[b.id];
+    const ac=ACCENTS[b.accent]||ACCENTS.purple;
+    const row=document.createElement('div');
+    row.className='block '+ac.cls+(done?' done':'');
+    row.innerHTML=
+      '<div class="b-icon" style="background:'+ac.bg+';color:'+ac.fg+'">'+svg(b.icon||'sparkles','sm')+'</div>'+
+      '<div class="b-body"><p class="b-title">'+esc(b.title)+'</p>'+
+        (b.sub?'<p class="b-sub">'+esc(b.sub)+'</p>':'')+'</div>'+
+      '<span class="b-time">'+esc(b.time||'')+'</span>'+
+      '<button class="b-edit">'+svg('pencil','xs')+'</button>'+
+      '<div class="chk">'+svg('check','xs')+'</div>';
+    row.querySelector('.b-edit').onclick=function(e){
+      e.stopPropagation(); editBlock(sec,b);
+    };
+    row.querySelector('.chk').onclick=function(e){
+      e.stopPropagation(); toggleDone(b.id); buzz();
+    };
+    row.onclick=function(){ toggleDone(b.id); buzz(); };
+    wrap.appendChild(row);
+  });
+}
+function toggleDone(id){
+  const day=getDay(offset);
+  const now=!day.done[id];
+  day.done[id]=now;
+  const blocks=allBlocks(offset);
+  const blk=blocks.find(function(b){return b.id===id;});
+  if(blk && blk.hydration){
+    const g=DB.settings.waterGoal||7;
+    day.water=Math.max(0,Math.min(g,(day.water||0)+(now?1:-1)));
+  }
+  save();
+  renderPlanner();
+  // celebrate full day
+  const done=blocks.filter(function(b){return day.done[b.id];}).length;
+  if(blocks.length && done===blocks.length) confetti();
+}
+function updateRing(){
+  const day=getDay(offset);
+  const blocks=allBlocks(offset);
+  const total=blocks.length;
+  const done=blocks.filter(function(b){return day.done[b.id];}).length;
+  const pct=total?Math.round(done/total*100):0;
+  const circ=2*Math.PI*30;
+  document.getElementById('ring-fg').setAttribute('stroke-dashoffset', circ*(1-pct/100));
+  document.getElementById('ring-pct').textContent=pct+'%';
+  let title='Let\u2019s get going';
+  if(pct===100) title='Day complete \u2014 nailed it';
+  else if(pct>=60) title='Strong momentum';
+  else if(pct>=25) title='Good start';
+  document.getElementById('ring-title').textContent=title;
+  document.getElementById('ring-sub').textContent=done+' of '+total+' tasks done';
+  // mini stats
+  const mealsEaten=DB.meals.filter(function(m){return day.done[m.id];}).length;
+  const exDone=DB.exercises.filter(function(x){return day.done[x.id];}).length;
+  document.getElementById('mini-stats').innerHTML=
+    '<span class="mini-stat">'+svg('droplet','xs')+'<b>'+(day.water||0)+'</b>/'+DB.settings.waterGoal+'</span>'+
+    '<span class="mini-stat">'+svg('salad','xs')+'<b>'+mealsEaten+'</b>/'+DB.meals.length+' meals</span>'+
+    '<span class="mini-stat">'+svg('barbell','xs')+'<b>'+exDone+'</b>/'+DB.exercises.length+' sets</span>';
+}
+
+/* ============================================================
+   DIET
+   ============================================================ */
+function renderDiet(){
+  const day=getDay(0); // diet always today
+  const s=DB.settings;
+  // summary
+  let kc=0,pr=0,cb=0,ft=0;
+  DB.meals.forEach(function(m){
+    if(day.done[m.id]){ kc+=+m.kcal||0; pr+=+m.pro||0; cb+=+m.carb||0; ft+=+m.fat||0; }
+  });
+  document.getElementById('sum-kcal').textContent=kc;
+  document.getElementById('sum-pro').textContent=pr+'g';
+  document.getElementById('sum-carb').textContent=cb+'g';
+  document.getElementById('sum-fat').textContent=ft+'g';
+  const bars=[
+    {l:'Calories',v:kc,t:s.kcalTarget,u:'',c:'var(--coral)'},
+    {l:'Protein',v:pr,t:s.proTarget,u:'g',c:'var(--purple)'},
+    {l:'Carbs',v:cb,t:s.carbTarget,u:'g',c:'var(--amber)'},
+    {l:'Fat',v:ft,t:s.fatTarget,u:'g',c:'var(--blue)'}
+  ];
+  document.getElementById('sum-bars').innerHTML=bars.map(function(b){
+    const pct=b.t?Math.min(100,Math.round(b.v/b.t*100)):0;
+    return '<div class="sum-bar-row"><div class="sum-bar-top"><span>'+b.l+'</span>'+
+      '<span>'+b.v+' / '+b.t+b.u+'</span></div>'+
+      '<div class="sum-track"><i style="width:'+pct+'%;background:'+b.c+'"></i></div></div>';
+  }).join('');
+
+  // meals
+  const ml=document.getElementById('meal-list');
+  ml.innerHTML='';
+  if(!DB.meals.length) ml.innerHTML='<p class="empty-hint">No meals planned — tap + Add</p>';
+  DB.meals.forEach(function(m){
+    const eaten=!!day.done[m.id];
+    const ac=ACCENTS[m.accent]||ACCENTS.teal;
+    const card=document.createElement('div');
+    card.className='meal-card'+(eaten?' eaten':'');
+    card.innerHTML=
+      '<div class="meal-head">'+
+        '<div class="b-icon" style="background:'+ac.bg+';color:'+ac.fg+'">'+svg(m.icon||'salad','xs')+'</div>'+
+        '<div class="meal-title"><h4>'+esc(m.name)+'</h4><p>'+esc(m.time||'')+' · '+(+m.kcal||0)+' kcal</p></div>'+
+        '<button class="b-edit">'+svg('pencil','xs')+'</button>'+
+        '<div class="chk"'+(eaten?' style="background:var(--teal);border-color:var(--teal);color:#fff"':'')+'>'+svg('check','xs')+'</div>'+
+      '</div>'+
+      (m.desc?'<p class="meal-desc">'+esc(m.desc)+'</p>':'')+
+      '<div class="macro-row">'+
+        '<div class="macro"><p class="macro-val">'+(+m.pro||0)+'g</p><p class="macro-lbl">protein</p></div>'+
+        '<div class="macro"><p class="macro-val">'+(+m.carb||0)+'g</p><p class="macro-lbl">carbs</p></div>'+
+        '<div class="macro"><p class="macro-val">'+(+m.fat||0)+'g</p><p class="macro-lbl">fat</p></div>'+
+        '<div class="macro"><p class="macro-val">'+(+m.kcal||0)+'</p><p class="macro-lbl">kcal</p></div>'+
+      '</div>';
+    card.querySelector('.b-edit').onclick=function(e){ e.stopPropagation(); editMeal(m); };
+    card.querySelector('.chk').onclick=function(e){
+      e.stopPropagation(); day.done[m.id]=!day.done[m.id]; buzz(); save(); renderDiet();
+    };
+    ml.appendChild(card);
+  });
+
+  // water
+  document.getElementById('water-goal-label').textContent=
+    s.waterGoal+' glasses ('+((s.waterGoal*s.glassMl)/1000).toFixed(1)+'L)';
+  const wg=document.getElementById('water-grid');
+  wg.innerHTML='';
+  for(let i=0;i<s.waterGoal;i++){
+    const filled=i<(day.water||0);
+    const cup=document.createElement('div');
+    cup.className='water-cup'+(filled?' filled':'');
+    cup.innerHTML='<i style="height:'+(filled?'100%':'0')+'"></i>'+svg('droplet','xs');
+    cup.onclick=function(){
+      const idx=i;
+      day.water=(day.water===idx+1)?idx:idx+1;
+      buzz(); save(); renderDiet(); renderPlanner();
+    };
+    wg.appendChild(cup);
+  }
+  document.getElementById('water-label').textContent=
+    (day.water||0)+' / '+s.waterGoal+' glasses · '+(((day.water||0)*s.glassMl)/1000).toFixed(1)+'L';
+}
+
+/* ============================================================
+   WORKOUT
+   ============================================================ */
+function renderWorkout(){
+  const s=DB.settings, day=getDay(0);
+  const cur=latestWeight()||s.startWeight;
+  const bmi=(cur/Math.pow(s.height/100,2));
+  const tBmi=(s.goalWeight/Math.pow(s.height/100,2));
+  document.getElementById('workout-metrics').innerHTML=
+    metric('Current',cur.toFixed(1)+' kg','latest logged')+
+    metric('Goal',s.goalWeight+' kg','target')+
+    metric('BMI',bmi.toFixed(1),'\u2192 target '+tBmi.toFixed(1))+
+    metric('To go',Math.max(0,(cur-s.goalWeight)).toFixed(1)+' kg','remaining');
+
+  document.getElementById('split-list').innerHTML=
+    splitRow('barbell','purple','Mon · Wed · Fri','Strength training · 35 min')+
+    splitRow('walk','teal','Tue · Thu · Sat','Brisk walk · 30 min · 3–4 km')+
+    splitRow('bed','amber','Sunday','Active rest — light stretch only');
+
+  // commute / daily movement
+  const commutes=DB.schedule.morning.concat(DB.schedule.office,DB.schedule.evening)
+    .filter(function(b){ return /commute/i.test(b.title); });
+  document.getElementById('commute-list').innerHTML=
+    (commutes.length
+      ? sortByTime(commutes).map(function(b){
+          return splitRow('car','blue',b.title,
+            (b.time||'')+(b.sub?' · '+b.sub:''));
+        }).join('')
+      : '<p class="empty-hint">Add commute blocks in your planner to track them here.</p>')+
+    '<div class="tip" style="margin:10px 0 0">'+svg('walk','sm')+
+    '<span>Bank extra movement on the commute \u2014 walk part of the route, take the stairs, '+
+    'or park further out. Those minutes count toward your daily activity.</span></div>';
+
+  // exercises
+  const ex=document.getElementById('ex-list');
+  ex.innerHTML='';
+  if(!DB.exercises.length) ex.innerHTML='<p class="empty-hint" style="padding:14px 0">No exercises — tap + Add</p>';
+  DB.exercises.forEach(function(x){
+    const done=!!day.done[x.id];
+    const row=document.createElement('div');
+    row.className='ex-row'+(done?' done':'');
+    row.innerHTML='<span class="ex-name">'+esc(x.name)+'</span>'+
+      '<span class="ex-sets">'+esc(x.sets||'')+'</span>'+
+      '<button class="b-edit">'+svg('pencil','xs')+'</button>'+
+      '<div class="chk"'+(done?' style="background:var(--teal);border-color:var(--teal);color:#fff"':'')+'>'+svg('check','xs')+'</div>';
+    row.querySelector('.b-edit').onclick=function(e){ e.stopPropagation(); editExercise(x); };
+    row.querySelector('.chk').onclick=function(e){
+      e.stopPropagation(); day.done[x.id]=!day.done[x.id]; buzz(); save(); renderWorkout(); renderPlanner();
+    };
+    ex.appendChild(row);
+  });
+
+  // post workout checklist (flags, daily)
+  const k=keyOf(dayPlus(0));
+  const items=[
+    {id:'pw-shake',icon:'cup',accent:'teal',title:'Protein shake within 30 min',sub:'Whey + banana'},
+    {id:'pw-water',icon:'droplet',accent:'blue',title:'500ml water post-workout',sub:''}
+  ];
+  document.getElementById('postwo-list').innerHTML=items.map(function(it){
+    const fk=k+':'+it.id;
+    const done=!!DB.flags[fk];
+    const ac=ACCENTS[it.accent];
+    return '<div class="block '+ac.cls+(done?' done':'')+'" data-flag="'+fk+'">'+
+      '<div class="b-icon" style="background:'+ac.bg+';color:'+ac.fg+'">'+svg(it.icon,'sm')+'</div>'+
+      '<div class="b-body"><p class="b-title">'+it.title+'</p>'+
+        (it.sub?'<p class="b-sub">'+it.sub+'</p>':'')+'</div>'+
+      '<div class="chk">'+svg('check','xs')+'</div></div>';
+  }).join('');
+  document.querySelectorAll('#postwo-list [data-flag]').forEach(function(el){
+    el.onclick=function(){
+      const fk=el.getAttribute('data-flag');
+      DB.flags[fk]=!DB.flags[fk]; buzz(); save(); renderWorkout();
+    };
+  });
+}
+function metric(l,v,s){
+  return '<div class="metric"><p class="metric-label">'+l+'</p>'+
+    '<p class="metric-value">'+v+'</p><p class="metric-sub">'+s+'</p></div>';
+}
+function splitRow(icon,accent,title,sub){
+  const ac=ACCENTS[accent];
+  return '<div class="block '+ac.cls+'">'+
+    '<div class="b-icon" style="background:'+ac.bg+';color:'+ac.fg+'">'+svg(icon,'sm')+'</div>'+
+    '<div class="b-body"><p class="b-title">'+title+'</p><p class="b-sub">'+sub+'</p></div></div>';
+}
+
+/* ============================================================
+   PODCASTS
+   ============================================================ */
+function renderPodcasts(){
+  const list=document.getElementById('pod-list');
+  list.innerHTML='';
+  if(!DB.podcasts.length) list.innerHTML='<p class="empty-hint">Nothing queued — tap + Add</p>';
+  DB.podcasts.forEach(function(p){
+    const ac=ACCENTS[p.accent]||ACCENTS.purple;
+    const card=document.createElement('div');
+    card.className='pod-card';
+    card.innerHTML=
+      '<div class="pod-icon" style="background:'+ac.bg+';color:'+ac.fg+'">'+svg(p.icon||'headphones','sm')+'</div>'+
+      '<div class="pod-info"><h4>'+esc(p.title)+'</h4>'+
+        (p.desc?'<p>'+esc(p.desc)+'</p>':'')+
+        (p.meta?'<p class="pod-meta">'+esc(p.meta)+'</p>':'')+'</div>'+
+      '<button class="b-edit">'+svg('pencil','xs')+'</button>';
+    card.querySelector('.b-edit').onclick=function(){ editPodcast(p); };
+    list.appendChild(card);
+  });
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+function latestWeight(){
+  if(!DB.weight.length) return null;
+  return DB.weight[DB.weight.length-1].val;
+}
+function renderProgress(){
+  renderWeightChart();
+  renderWeightLog();
+  renderMilestones();
+  renderStreak();
+  renderWeekly();
+  document.getElementById('tip-icon').innerHTML=svg('scale','sm');
+}
+function renderWeightChart(){
+  const box=document.getElementById('weight-chart');
+  const data=DB.weight.slice(-30);
+  if(data.length<2){
+    box.innerHTML='<div class="chart-empty">Log your weight a few times to see your trend line.</div>';
+    return;
+  }
+  const W=300,H=150,padL=8,padR=8,padT=14,padB=22;
+  const vals=data.map(function(d){return d.val;});
+  const goal=DB.settings.goalWeight;
+  let lo=Math.min.apply(null,vals.concat([goal]));
+  let hi=Math.max.apply(null,vals.concat([goal]));
+  const span=(hi-lo)||1; lo-=span*0.12; hi+=span*0.12;
+  const x=function(i){ return padL+(i/(data.length-1))*(W-padL-padR); };
+  const y=function(v){ return padT+(1-(v-lo)/(hi-lo))*(H-padT-padB); };
+  let path='';
+  data.forEach(function(d,i){ path+=(i?'L':'M')+x(i).toFixed(1)+' '+y(d.val).toFixed(1)+' '; });
+  let area=path+'L'+x(data.length-1)+' '+(H-padB)+' L'+x(0)+' '+(H-padB)+' Z';
+  let dots='';
+  data.forEach(function(d,i){
+    dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(d.val).toFixed(1)+'" r="2.6" '+
+      'fill="var(--surface)" stroke="var(--purple)" stroke-width="2"/>';
+  });
+  const gy=y(goal);
+  const first=data[0].val, last=data[data.length-1].val;
+  const diff=(last-first);
+  const diffTxt=(diff<=0?'\u2193 ':'\u2191 ')+Math.abs(diff).toFixed(1)+' kg';
+  box.innerHTML=
+    '<div style="display:flex;justify-content:space-between;margin-bottom:8px">'+
+      '<div><span style="font-size:22px;font-weight:800;letter-spacing:-.02em">'+last.toFixed(1)+
+      '<span style="font-size:13px;color:var(--text-3)"> kg</span></span></div>'+
+      '<div style="text-align:right"><span style="font-size:13px;font-weight:700;color:'+
+      (diff<=0?'var(--teal)':'var(--coral)')+'">'+diffTxt+'</span>'+
+      '<div style="font-size:10px;color:var(--text-3);font-weight:600">since '+fmtShort(new Date(data[0].ts))+'</div></div>'+
+    '</div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+
+      '<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0" stop-color="var(--purple)" stop-opacity="0.22"/>'+
+        '<stop offset="1" stop-color="var(--purple)" stop-opacity="0"/></linearGradient></defs>'+
+      '<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+gy.toFixed(1)+'" '+
+        'stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="4 4"/>'+
+      '<text x="'+(W-padR)+'" y="'+(gy-5).toFixed(1)+'" text-anchor="end" '+
+        'font-size="9" font-weight="700" fill="var(--teal)">goal '+goal+'kg</text>'+
+      '<path d="'+area+'" fill="url(#wg)"/>'+
+      '<path d="'+path+'" fill="none" stroke="var(--purple)" stroke-width="2.4" '+
+        'stroke-linecap="round" stroke-linejoin="round"/>'+
+      dots+
+    '</svg>';
+}
+function renderWeightLog(){
+  const box=document.getElementById('weight-log');
+  if(!DB.weight.length){ box.innerHTML=''; return; }
+  const recent=DB.weight.slice(-6).reverse();
+  box.innerHTML='<div class="chart-card" style="margin-top:8px;padding:4px 14px">'+
+    recent.map(function(w,i){
+      return '<div class="wlog-row"><span style="color:var(--text-2);font-weight:500">'+
+        fmtShort(new Date(w.ts))+'</span>'+
+        '<span style="font-weight:800;letter-spacing:-.02em">'+w.val.toFixed(1)+' kg</span>'+
+        '<button class="wlog-del" data-ts="'+w.ts+'">'+svg('trash','xs')+'</button></div>';
+    }).join('')+'</div>';
+  box.querySelectorAll('.wlog-del').forEach(function(b){
+    b.onclick=function(){
+      const ts=+b.getAttribute('data-ts');
+      DB.weight=DB.weight.filter(function(w){return w.ts!==ts;});
+      save(); renderProgress(); toast('Entry removed');
+    };
+  });
+}
+function renderMilestones(){
+  const s=DB.settings;
+  const cur=latestWeight()||s.startWeight;
+  const box=document.getElementById('milestone-list');
+  const steps=6;
+  let html='';
+  for(let m=1;m<=steps;m++){
+    const target=s.startWeight-(s.startWeight-s.goalWeight)*(m/steps);
+    const hit=cur<=target+0.05;
+    const color=m<=2?'var(--amber)':m<=4?'var(--teal)':'var(--purple)';
+    html+='<div class="milestone-row">'+
+      '<span class="ms-dot" style="background:'+color+'"></span>'+
+      '<span class="ms-name">Month '+m+(m===steps?' · goal':'')+'</span>'+
+      '<span class="ms-target">'+target.toFixed(1)+' kg</span>'+
+      '<span class="ms-status" style="background:'+(hit?'var(--teal-bg)':'var(--surface-2)')+
+        ';color:'+(hit?'var(--teal)':'var(--text-3)')+'">'+(hit?'reached':'target')+'</span></div>';
+  }
+  box.innerHTML=html;
+}
+function renderStreak(){
+  const grid=document.getElementById('streak-grid');
+  grid.innerHTML='';
+  const today=dayPlus(0);
+  // 30-day window ending today
+  for(let i=29;i>=0;i--){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    const k=keyOf(d);
+    const cell=document.createElement('div');
+    cell.className='streak-cell'+(DB.streak[k]?' done':'')+(i===0?' today':'');
+    cell.title=fmtShort(d);
+    cell.onclick=function(){
+      DB.streak[k]=!DB.streak[k]; buzz(); save(); renderStreak();
+    };
+    grid.appendChild(cell);
+  }
+  // current consecutive streak ending today/yesterday
+  let cnt=0;
+  for(let i=0;i<60;i++){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    if(DB.streak[keyOf(d)]) cnt++;
+    else if(i>0) break;
+    else if(i===0) continue;
+  }
+  document.getElementById('streak-count').textContent=cnt+(cnt===1?' day':' days')+' running';
+}
+function renderWeekly(){
+  const items=[
+    {id:'wk-workout',icon:'run',accent:'teal',title:'3 strength + 3 walks done'},
+    {id:'wk-water',icon:'droplet',accent:'blue',title:'Hit water goal all 7 days'},
+    {id:'wk-sleep',icon:'moon',accent:'purple',title:'7+ hrs sleep every night'},
+    {id:'wk-skin',icon:'sparkles',accent:'amber',title:'Skincare AM + PM'},
+    {id:'wk-scalp',icon:'user',accent:'coral',title:'Daily scalp massage + minoxidil'}
+  ];
+  const today=dayPlus(0);
+  const ws=new Date(today); ws.setDate(today.getDate()-today.getDay());
+  const wk=keyOf(ws);
+  document.getElementById('weekly-list').innerHTML=items.map(function(it){
+    const fk=wk+':'+it.id;
+    const done=!!DB.flags[fk];
+    const ac=ACCENTS[it.accent];
+    return '<div class="block '+ac.cls+(done?' done':'')+'" data-wk="'+fk+'">'+
+      '<div class="b-icon" style="background:'+ac.bg+';color:'+ac.fg+'">'+svg(it.icon,'sm')+'</div>'+
+      '<div class="b-body"><p class="b-title">'+it.title+'</p></div>'+
+      '<div class="chk">'+svg('check','xs')+'</div></div>';
+  }).join('');
+  document.querySelectorAll('#weekly-list [data-wk]').forEach(function(el){
+    el.onclick=function(){
+      const fk=el.getAttribute('data-wk');
+      DB.flags[fk]=!DB.flags[fk]; buzz(); save(); renderWeekly();
+    };
+  });
+}
+
+/* ============================================================
+   BOTTOM SHEET / EDITORS
+   ============================================================ */
+const sheet=document.getElementById('sheet');
+const scrim=document.getElementById('scrim');
+function openSheet(html){
+  sheet.innerHTML='<div class="sheet-handle"></div>'+html;
+  scrim.classList.add('open'); sheet.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  scrim.classList.remove('open'); sheet.classList.remove('open');
+  document.body.style.overflow='';
+}
+scrim.onclick=closeSheet;
+
+function field(label,id,value,opts){
+  opts=opts||{};
+  const v=value==null?'':String(value).replace(/"/g,'&quot;');
+  if(opts.textarea)
+    return '<div class="field"><label>'+label+'</label>'+
+      '<textarea id="'+id+'" placeholder="'+(opts.ph||'')+'">'+esc(value||'')+'</textarea></div>';
+  return '<div class="field"><label>'+label+'</label>'+
+    '<input id="'+id+'" type="'+(opts.type||'text')+'" value="'+v+'" '+
+    (opts.type==='number'?'inputmode="decimal" step="any" ':'')+
+    'placeholder="'+(opts.ph||'')+'"></div>';
+}
+function accentPicker(sel){
+  return '<div class="field"><label>Accent colour</label><div class="swatch-row" id="acc-pick">'+
+    ACCENT_KEYS.map(function(k){
+      const ac=ACCENTS[k];
+      return '<button type="button" class="swatch'+(k===sel?' sel':'')+'" data-acc="'+k+'" '+
+        'style="background:'+ac.fg+'">'+svg('check','xs')+'</button>';
+    }).join('')+'</div></div>';
+}
+function iconPicker(sel,names){
+  return '<div class="field"><label>Icon</label><div class="swatch-row" id="ic-pick">'+
+    names.map(function(n){
+      return '<button type="button" class="swatch'+(n===sel?' sel':'')+'" data-ic="'+n+'" '+
+        'style="background:var(--surface-3);color:var(--text-2)">'+svg(n,'xs')+'</button>';
+    }).join('')+'</div></div>';
+}
+function wirePickers(){
+  const ap=document.getElementById('acc-pick');
+  if(ap) ap.querySelectorAll('.swatch').forEach(function(b){
+    b.onclick=function(){
+      ap.querySelectorAll('.swatch').forEach(function(s){s.classList.remove('sel');});
+      b.classList.add('sel');
+    };
+  });
+  const ip=document.getElementById('ic-pick');
+  if(ip) ip.querySelectorAll('.swatch').forEach(function(b){
+    b.onclick=function(){
+      ip.querySelectorAll('.swatch').forEach(function(s){s.classList.remove('sel');});
+      b.classList.add('sel');
+    };
+  });
+}
+function pickedAccent(fb){
+  const el=document.querySelector('#acc-pick .swatch.sel');
+  return el?el.getAttribute('data-acc'):fb;
+}
+function pickedIcon(fb){
+  const el=document.querySelector('#ic-pick .swatch.sel');
+  return el?el.getAttribute('data-ic'):fb;
+}
+function val(id){ const e=document.getElementById(id); return e?e.value.trim():''; }
+function num(id){ const n=parseFloat(val(id)); return isNaN(n)?0:n; }
+
+const BLOCK_ICONS=['alarm','droplet','run','walk','egg','user','headphones','cup','brain','users',
+  'briefcase','salad','bowl','pencil','music','fish','moon','bed','sun','sparkles','book','coffee'];
+
+/* --- schedule block --- */
+function editBlock(section,block){
+  const isNew=!block;
+  block=block||{id:uid(),time:'',title:'',sub:'',icon:'sparkles',accent:'purple'};
+  openSheet(
+    '<h3>'+(isNew?'New':'Edit')+' schedule block</h3>'+
+    field('Title','f-title',block.title,{ph:'Deep work block'})+
+    field('Subtitle','f-sub',block.sub,{ph:'Optional detail'})+
+    field('Time','f-time',block.time,{ph:'9:00 AM'})+
+    iconPicker(block.icon,BLOCK_ICONS)+
+    accentPicker(block.accent)+
+    '<div class="sheet-actions">'+
+      (isNew?'':'<button class="btn-danger" id="f-del">'+svg('trash','xs')+'</button>')+
+      '<button class="btn-primary" id="f-save">Save</button></div>'
+  );
+  wirePickers();
+  const sched=scheduleFor(offset);
+  document.getElementById('f-save').onclick=function(){
+    const t=val('f-title'); if(!t){ toast('Add a title'); return; }
+    block.title=t; block.sub=val('f-sub'); block.time=val('f-time');
+    block.icon=pickedIcon(block.icon); block.accent=pickedAccent(block.accent);
+    if(isNew) sched[section].push(block);
+    save(); closeSheet(); renderPlanner();
+    toast(isNew?'Block added':'Block updated');
+  };
+  if(!isNew) document.getElementById('f-del').onclick=function(){
+    sched[section]=sched[section].filter(function(b){return b.id!==block.id;});
+    save(); closeSheet(); renderPlanner(); toast('Block deleted');
+  };
+}
+
+/* --- meal --- */
+const MEAL_ICONS=['sun','cup','salad','bowl','moon','egg','fish','coffee','sparkles'];
+function editMeal(meal){
+  const isNew=!meal;
+  meal=meal||{id:uid(),name:'',time:'',icon:'salad',accent:'teal',desc:'',pro:0,carb:0,fat:0,kcal:0};
+  openSheet(
+    '<h3>'+(isNew?'New':'Edit')+' meal</h3>'+
+    '<div class="field-row">'+field('Name','m-name',meal.name,{ph:'Lunch'})+
+      field('Time','m-time',meal.time,{ph:'1:15 PM'})+'</div>'+
+    field('Description','m-desc',meal.desc,{textarea:true,ph:'What\u2019s in it'})+
+    '<div class="field-row">'+
+      field('Protein (g)','m-pro',meal.pro,{type:'number'})+
+      field('Carbs (g)','m-carb',meal.carb,{type:'number'})+'</div>'+
+    '<div class="field-row">'+
+      field('Fat (g)','m-fat',meal.fat,{type:'number'})+
+      field('Calories','m-kcal',meal.kcal,{type:'number'})+'</div>'+
+    iconPicker(meal.icon,MEAL_ICONS)+
+    accentPicker(meal.accent)+
+    '<div class="sheet-actions">'+
+      (isNew?'':'<button class="btn-danger" id="m-del">'+svg('trash','xs')+'</button>')+
+      '<button class="btn-primary" id="m-save">Save</button></div>'
+  );
+  wirePickers();
+  document.getElementById('m-save').onclick=function(){
+    const n=val('m-name'); if(!n){ toast('Add a name'); return; }
+    meal.name=n; meal.time=val('m-time'); meal.desc=val('m-desc');
+    meal.pro=num('m-pro'); meal.carb=num('m-carb'); meal.fat=num('m-fat'); meal.kcal=num('m-kcal');
+    meal.icon=pickedIcon(meal.icon); meal.accent=pickedAccent(meal.accent);
+    if(isNew) DB.meals.push(meal);
+    save(); closeSheet(); renderDiet(); toast(isNew?'Meal added':'Meal updated');
+  };
+  if(!isNew) document.getElementById('m-del').onclick=function(){
+    DB.meals=DB.meals.filter(function(m){return m.id!==meal.id;});
+    save(); closeSheet(); renderDiet(); toast('Meal deleted');
+  };
+}
+
+/* --- exercise --- */
+function editExercise(ex){
+  const isNew=!ex;
+  ex=ex||{id:uid(),name:'',sets:''};
+  openSheet(
+    '<h3>'+(isNew?'New':'Edit')+' exercise</h3>'+
+    field('Exercise','e-name',ex.name,{ph:'Goblet squats'})+
+    field('Sets / reps','e-sets',ex.sets,{ph:'3 × 12 reps'})+
+    '<div class="sheet-actions">'+
+      (isNew?'':'<button class="btn-danger" id="e-del">'+svg('trash','xs')+'</button>')+
+      '<button class="btn-primary" id="e-save">Save</button></div>'
+  );
+  document.getElementById('e-save').onclick=function(){
+    const n=val('e-name'); if(!n){ toast('Add a name'); return; }
+    ex.name=n; ex.sets=val('e-sets');
+    if(isNew) DB.exercises.push(ex);
+    save(); closeSheet(); renderWorkout(); toast(isNew?'Exercise added':'Exercise updated');
+  };
+  if(!isNew) document.getElementById('e-del').onclick=function(){
+    DB.exercises=DB.exercises.filter(function(x){return x.id!==ex.id;});
+    save(); closeSheet(); renderWorkout(); toast('Exercise deleted');
+  };
+}
+
+/* --- podcast --- */
+const POD_ICONS=['headphones','briefcase','chart','users','brain','book','music','sparkles'];
+function editPodcast(pod){
+  const isNew=!pod;
+  pod=pod||{id:uid(),title:'',desc:'',meta:'',icon:'headphones',accent:'purple'};
+  openSheet(
+    '<h3>'+(isNew?'New':'Edit')+' listen item</h3>'+
+    field('Title','pd-title',pod.title,{ph:'Podcast or audiobook'})+
+    field('Description','pd-desc',pod.desc,{ph:'What it covers'})+
+    field('Meta','pd-meta',pod.meta,{ph:'~45 min · commute'})+
+    iconPicker(pod.icon,POD_ICONS)+
+    accentPicker(pod.accent)+
+    '<div class="sheet-actions">'+
+      (isNew?'':'<button class="btn-danger" id="pd-del">'+svg('trash','xs')+'</button>')+
+      '<button class="btn-primary" id="pd-save">Save</button></div>'
+  );
+  wirePickers();
+  document.getElementById('pd-save').onclick=function(){
+    const t=val('pd-title'); if(!t){ toast('Add a title'); return; }
+    pod.title=t; pod.desc=val('pd-desc'); pod.meta=val('pd-meta');
+    pod.icon=pickedIcon(pod.icon); pod.accent=pickedAccent(pod.accent);
+    if(isNew) DB.podcasts.push(pod);
+    save(); closeSheet(); renderPodcasts(); toast(isNew?'Added to queue':'Updated');
+  };
+  if(!isNew) document.getElementById('pd-del').onclick=function(){
+    DB.podcasts=DB.podcasts.filter(function(p){return p.id!==pod.id;});
+    save(); closeSheet(); renderPodcasts(); toast('Removed');
+  };
+}
+
+/* --- settings --- */
+function openSettings(){
+  const s=DB.settings;
+  openSheet(
+    '<h3>Settings</h3>'+
+    '<div class="settings-row"><div class="sr-label"><b>Dark mode</b>'+
+      '<span>Easier on the eyes at night</span></div>'+
+      '<div class="toggle'+(s.theme==='dark'?' on':'')+'" id="st-theme"><i></i></div></div>'+
+    '<div class="settings-row"><div class="sr-label"><b>Water goal</b>'+
+      '<span>Glasses per day</span></div>'+
+      '<input type="number" id="st-water" value="'+s.waterGoal+'" min="1" max="16"></div>'+
+    '<div class="settings-row"><div class="sr-label"><b>Glass size</b>'+
+      '<span>ml per glass</span></div>'+
+      '<input type="number" id="st-glass" value="'+s.glassMl+'" min="100" max="1000"></div>'+
+    '<div class="settings-row"><div class="sr-label"><b>Calorie target</b>'+
+      '<span>Daily kcal</span></div>'+
+      '<input type="number" id="st-kcal" value="'+s.kcalTarget+'"></div>'+
+    '<div class="settings-row"><div class="sr-label"><b>Protein target</b>'+
+      '<span>Grams per day</span></div>'+
+      '<input type="number" id="st-pro" value="'+s.proTarget+'"></div>'+
+    '<div class="field-row" style="margin-top:14px">'+
+      field('Carb target (g)','st-carb',s.carbTarget,{type:'number'})+
+      field('Fat target (g)','st-fat',s.fatTarget,{type:'number'})+'</div>'+
+    '<div class="field-row">'+
+      field('Start weight (kg)','st-sw',s.startWeight,{type:'number'})+
+      field('Goal weight (kg)','st-gw',s.goalWeight,{type:'number'})+'</div>'+
+    field('Height (cm)','st-ht',s.height,{type:'number'})+
+    '<div class="section-label" style="margin:18px 2px 9px">Reminders &amp; alarms</div>'+
+    '<div class="settings-row"><div class="sr-label"><b>Remind me</b>'+
+      '<span>Lead time before each task</span></div>'+
+      '<select id="st-lead">'+
+        '<option value="0">At task time</option>'+
+        '<option value="5">5 min before</option>'+
+        '<option value="10">10 min before</option>'+
+        '<option value="15">15 min before</option>'+
+      '</select></div>'+
+    '<div class="settings-row"><div class="sr-label"><b>In-app pop-ups</b>'+
+      '<span>System notifications while app is open</span></div>'+
+      '<div class="toggle'+(s.sysNotif?' on':'')+'" id="st-notif"><i></i></div></div>'+
+    '<button class="btn-ghost" id="st-alarms" style="width:100%;justify-content:center;'+
+      'display:flex;align-items:center;gap:7px;margin-top:11px">'+
+      svg('bell','xs')+' Export tasks as phone alarms (.ics)</button>'+
+    '<p class="empty-hint" style="text-align:left;padding:9px 2px 0">'+
+      'A downloaded app can\u2019t ring alarms on its own once closed. Export this file into your '+
+      'phone\u2019s Calendar (Apple or Google) \u2014 it adds every timed task as a daily-repeating '+
+      'alarm the OS fires reliably, even when the planner is shut. Re-export after editing tasks.</p>'+
+    '<div class="section-label" style="margin:18px 2px 9px">Your data</div>'+
+    '<div class="sheet-actions" style="margin-bottom:9px">'+
+      '<button class="btn-ghost" id="st-export" style="flex:1">'+svg('download','xs')+' Backup</button>'+
+      '<button class="btn-ghost" id="st-import" style="flex:1">'+svg('upload','xs')+' Restore</button></div>'+
+    '<button class="btn-danger" id="st-reset" style="width:100%">'+svg('reset','xs')+' Reset everything</button>'+
+    '<div class="sheet-actions"><button class="btn-primary" id="st-save">Save settings</button></div>'+
+    '<p class="empty-hint" style="padding-bottom:0">Everything is stored on this device only. Back up regularly.</p>'
+  );
+  document.getElementById('st-theme').onclick=function(){
+    this.classList.toggle('on');
+    DB.settings.theme=this.classList.contains('on')?'dark':'light';
+    applyTheme();
+  };
+  document.getElementById('st-save').onclick=function(){
+    s.waterGoal=Math.max(1,Math.round(num('st-water'))||7);
+    s.glassMl=Math.round(num('st-glass'))||500;
+    s.kcalTarget=Math.round(num('st-kcal'))||1750;
+    s.proTarget=Math.round(num('st-pro'))||140;
+    s.carbTarget=Math.round(num('st-carb'))||155;
+    s.fatTarget=Math.round(num('st-fat'))||64;
+    s.startWeight=num('st-sw')||81;
+    s.goalWeight=num('st-gw')||61;
+    s.height=num('st-ht')||165;
+    s.remindLead=parseInt(val('st-lead'),10)||0;
+    save(); closeSheet(); renderAll(); toast('Settings saved');
+  };
+  document.getElementById('st-export').onclick=exportData;
+  document.getElementById('st-lead').value=String(s.remindLead||0);
+  document.getElementById('st-alarms').onclick=exportAlarms;
+  document.getElementById('st-notif').onclick=function(){
+    const turningOn=!this.classList.contains('on');
+    if(turningOn && 'Notification' in window && Notification.permission==='default'){
+      try{ Notification.requestPermission().then(function(p){
+        if(p!=='granted') toast('Notifications blocked in browser settings');
+      }); }catch(e){}
+    }
+    this.classList.toggle('on');
+    DB.settings.sysNotif=this.classList.contains('on');
+  };
+  document.getElementById('st-import').onclick=importData;
+  document.getElementById('st-reset').onclick=function(){
+    openSheet('<h3>Reset everything?</h3>'+
+      '<p style="color:var(--text-2);font-size:13.5px;margin:0 0 16px">'+
+      'This permanently deletes all your tasks, logs, weight history and settings on this device. '+
+      'This can\u2019t be undone.</p>'+
+      '<div class="sheet-actions"><button class="btn-ghost" id="rs-cancel" style="flex:1">Cancel</button>'+
+      '<button class="btn-danger" id="rs-go" style="flex:1">Delete all</button></div>');
+    document.getElementById('rs-cancel').onclick=openSettings;
+    document.getElementById('rs-go').onclick=function(){
+      DB=seed(); save(); closeSheet(); applyTheme(); offset=0; switchTab('planner');
+      toast('Everything reset');
+    };
+  };
+}
+function exportData(){
+  try{
+    const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='life-planner-backup-'+keyOf(new Date())+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    toast('Backup downloaded');
+  }catch(e){ toast('Export failed'); }
+}
+function importData(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='application/json,.json';
+  inp.onchange=function(){
+    const f=inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=function(){
+      try{
+        const data=JSON.parse(r.result);
+        if(!data || typeof data!=='object') throw 0;
+        DB=Object.assign(seed(),data);
+        DB.settings=Object.assign(seed().settings,data.settings||{});
+        save(); applyTheme(); closeSheet(); offset=0; switchTab('planner');
+        toast('Backup restored');
+      }catch(e){ toast('Invalid backup file'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const colors=['#5B4FCF','#1A9B73','#D8572E','#2A78C2','#B0760F'];
+  for(let i=0;i<26;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left=Math.random()*100+'vw';
+    p.style.background=colors[i%colors.length];
+    const dur=(1.4+Math.random()*1.1);
+    p.style.animation='drop '+dur+'s cubic-bezier(.3,.6,.5,1) forwards';
+    p.style.animationDelay=(Math.random()*0.25)+'s';
+    if(Math.random()>0.5) p.style.borderRadius='50%';
+    document.body.appendChild(p);
+    setTimeout(function(){ p.remove(); },(dur+0.5)*1000);
+  }
+  toast('Full day complete! \uD83C\uDF89');
+}
+
+/* ============================================================
+   REMINDERS & ALARMS
+   ============================================================ */
+function parseTime(str){
+  if(!str) return null;
+  const m=String(str).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?$/);
+  if(!m) return null;
+  let h=+m[1], min=+m[2];
+  const ap=(m[3]||'').toUpperCase();
+  if(ap==='PM' && h<12) h+=12;
+  if(ap==='AM' && h===12) h=0;
+  if(h>23||min>59) return null;
+  return {h:h,m:min};
+}
+function fmtMins(total){
+  if(total<1) return 'now';
+  const h=Math.floor(total/60), m=total%60;
+  if(h>0) return h+'h'+(m>0?' '+m+'m':'');
+  return m+'m';
+}
+
+/* --- next-up banner (live, while app is open) --- */
+function renderNextUp(){
+  const el=document.getElementById('next-up');
+  if(!el) return;
+  if(offset!==0){ el.style.display='none'; return; }
+  const now=new Date();
+  const nowMin=now.getHours()*60+now.getMinutes();
+  let best=null;
+  allBlocks().forEach(function(b){
+    const t=parseTime(b.time);
+    if(!t) return;
+    const mins=t.h*60+t.m;
+    if(mins>=nowMin && (!best || mins<best.mins)) best={block:b,mins:mins};
+  });
+  el.style.display='flex';
+  if(!best){
+    el.innerHTML=svg('check','sm')+
+      '<div><b>All timed tasks done for today</b><span>Fresh start tomorrow</span></div>';
+    return;
+  }
+  el.innerHTML=svg('bell','sm')+
+    '<div><b>Next: '+esc(best.block.title)+'</b>'+
+    '<span>'+esc(best.block.time)+' \u00b7 in '+fmtMins(best.mins-nowMin)+'</span></div>';
+}
+
+/* --- foreground reminder engine --- */
+let firedToday={}, firedDay='';
+function checkReminders(){
+  const now=new Date();
+  const dk=keyOf(now);
+  if(dk!==firedDay){ firedToday={}; firedDay=dk; }
+  const nowMin=now.getHours()*60+now.getMinutes();
+  const lead=DB.settings.remindLead||0;
+  allBlocks().forEach(function(b){
+    const t=parseTime(b.time);
+    if(!t) return;
+    const target=t.h*60+t.m-lead;
+    if(nowMin===target && !firedToday[b.id]){
+      firedToday[b.id]=true;
+      fireReminder(b,lead);
+    }
+  });
+  if(activeTab==='planner') renderNextUp();
+}
+function fireReminder(block,lead){
+  if(navigator.vibrate) try{ navigator.vibrate([70,50,70]); }catch(e){}
+  chime();
+  toast('\u23F0 '+block.title);
+  if(DB.settings.sysNotif && 'Notification' in window && Notification.permission==='granted'){
+    try{
+      new Notification(block.title,{
+        body:block.time+(lead>0?' \u00b7 starts in '+lead+' min':'')+(block.sub?' \u00b7 '+block.sub:''),
+        tag:'lp-'+block.id, renotify:true
+      });
+    }catch(e){}
+  }
+}
+function chime(){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) return;
+    const ctx=new Ctx();
+    [880,1175].forEach(function(freq,i){
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=freq;
+      o.connect(g); g.connect(ctx.destination);
+      const t=ctx.currentTime+i*0.2;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.32,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+      o.start(t); o.stop(t+0.45);
+    });
+    setTimeout(function(){ try{ctx.close();}catch(e){} },1400);
+  }catch(e){}
+}
+function initReminders(){
+  checkReminders();
+  setInterval(checkReminders,20000);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden) checkReminders();
+  });
+}
+
+/* --- calendar export (.ics) — reliable OS-level daily alarms --- */
+function icsEsc(s){
+  return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\\;')
+    .replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+}
+function icsFold(line){
+  let out='';
+  while(line.length>72){ out+=line.slice(0,72)+'\r\n '; line=line.slice(72); }
+  return out+line;
+}
+function pad2(n){ return String(n).padStart(2,'0'); }
+function buildICS(){
+  const now=new Date();
+  const dt=now.getFullYear()+pad2(now.getMonth()+1)+pad2(now.getDate());
+  const stamp=dt+'T'+pad2(now.getHours())+pad2(now.getMinutes())+pad2(now.getSeconds());
+  const lead=DB.settings.remindLead||0;
+  const trig=lead>0?('-PT'+lead+'M'):'PT0S';
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Planner//Daily Tasks//EN',
+    'CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Life Planner — Daily Tasks'];
+  let count=0;
+  function nextDow(set){
+    const d=new Date();
+    for(let i=0;i<7;i++){
+      const c=new Date(d); c.setDate(d.getDate()+i);
+      if(set.indexOf(c.getDay())>=0)
+        return c.getFullYear()+pad2(c.getMonth()+1)+pad2(c.getDate());
+    }
+    return dt;
+  }
+  function emit(blocks,dtdate,byday){
+    blocks.forEach(function(b){
+      const t=parseTime(b.time);
+      if(!t) return;
+      count++;
+      out.push('BEGIN:VEVENT');
+      out.push(icsFold('UID:lp-'+b.id+'@lifeplanner'));
+      out.push('DTSTAMP:'+stamp);
+      out.push('DTSTART:'+dtdate+'T'+pad2(t.h)+pad2(t.m)+'00');
+      out.push('DURATION:PT15M');
+      out.push('RRULE:FREQ=WEEKLY;BYDAY='+byday);
+      out.push(icsFold('SUMMARY:'+icsEsc(b.title)));
+      if(b.sub) out.push(icsFold('DESCRIPTION:'+icsEsc(b.sub)));
+      out.push('BEGIN:VALARM');
+      out.push('ACTION:DISPLAY');
+      out.push(icsFold('DESCRIPTION:'+icsEsc(b.title)));
+      out.push('TRIGGER:'+trig);
+      out.push('END:VALARM');
+      out.push('END:VEVENT');
+    });
+  }
+  const wk=DB.schedule;
+  emit(wk.morning.concat(wk.office,wk.evening), nextDow([1,2,3,4,5]), 'MO,TU,WE,TH,FR');
+  if(DB.weekend){
+    const we=DB.weekend;
+    emit(we.morning.concat(we.office,we.evening), nextDow([6,0]), 'SA,SU');
+  }
+  out.push('END:VCALENDAR');
+  return {text:out.join('\r\n'),count:count};
+}
+function exportAlarms(){
+  const r=buildICS();
+  if(!r.count){ toast('No tasks have a valid time set'); return; }
+  try{
+    const blob=new Blob([r.text],{type:'text/calendar'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='life-planner-alarms.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+    toast(r.count+' daily alarms exported \u2014 open the file');
+  }catch(e){ toast('Export failed'); }
+}
+
+/* ============================================================
+   HOLIDAY PLANNER
+   ============================================================ */
+function parseDate(s){
+  const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(+m[1],+m[2]-1,+m[3]) : null;
+}
+function fmtTrip(d){
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+function renderHoliday(){
+  const list=document.getElementById('holiday-list');
+  list.innerHTML='';
+  if(!DB.holidays.length){
+    list.innerHTML='<p class="empty-hint">No trips planned yet. Tap + Add to plan a getaway, '+
+      'long weekend, or time off \u2014 each gets a live countdown and its own packing checklist.</p>';
+    return;
+  }
+  const today=dayPlus(0);
+  const sorted=DB.holidays.slice().sort(function(a,b){
+    const da=parseDate(a.start)||new Date(8.6e15), db=parseDate(b.start)||new Date(8.6e15);
+    return da-db;
+  });
+  sorted.forEach(function(h){
+    const s=parseDate(h.start), e=parseDate(h.end)||s;
+    let badge='', cls='', past=false;
+    if(s){
+      const dStart=Math.round((s-today)/86400000);
+      const dEnd=Math.round((e-today)/86400000);
+      if(dEnd<0){ badge='Completed'; past=true; }
+      else if(dStart<=0){ badge='Happening now'; cls='now'; }
+      else if(dStart===1){ badge='Tomorrow'; cls='soon'; }
+      else { badge='in '+dStart+' days'; cls=dStart<=14?'soon':''; }
+    }
+    const todos=h.todos||[];
+    const doneN=todos.filter(function(t){return t.done;}).length;
+    let dateStr='';
+    if(s) dateStr=fmtTrip(s)+(e && +e!==+s?' \u2013 '+fmtTrip(e):'');
+    const card=document.createElement('div');
+    card.className='holiday-card'+(past?' past':'');
+    card.innerHTML=
+      '<div class="hol-head">'+
+        '<div class="b-icon" style="background:var(--blue-bg);color:var(--blue)">'+svg('plane','sm')+'</div>'+
+        '<div class="hol-title"><h4>'+esc(h.name)+'</h4>'+
+          (h.place?'<p>'+svg('pin','xs')+esc(h.place)+'</p>':'')+'</div>'+
+        '<button class="b-edit" data-edit="'+h.id+'">'+svg('pencil','xs')+'</button>'+
+      '</div>'+
+      (dateStr?'<div class="hol-meta"><span>'+dateStr+'</span>'+
+        (badge?'<span class="hol-badge '+cls+'">'+badge+'</span>':'')+'</div>':'')+
+      (h.notes?'<p class="hol-notes">'+esc(h.notes)+'</p>':'')+
+      '<div class="hol-check-head">Checklist'+(todos.length?' \u00b7 '+doneN+' of '+todos.length:'')+'</div>'+
+      '<div class="hol-todos"></div>'+
+      '<div class="hol-add"><input type="text" placeholder="Add a packing or to-do item\u2026" '+
+        'data-add-todo="'+h.id+'"><button class="hol-add-btn" data-add-btn="'+h.id+'">'+svg('plus','xs')+'</button></div>';
+    list.appendChild(card);
+    const tw=card.querySelector('.hol-todos');
+    if(!todos.length){
+      tw.innerHTML='<p class="empty-hint" style="padding:5px 2px;text-align:left">Nothing listed yet</p>';
+    }
+    todos.forEach(function(t){
+      const r=document.createElement('div');
+      r.className='hol-todo'+(t.done?' done':'');
+      r.innerHTML='<div class="chk-sm">'+svg('check','xs')+'</div>'+
+        '<span>'+esc(t.text)+'</span>'+
+        '<button class="hol-todo-del">'+svg('x','xs')+'</button>';
+      const tog=function(){ t.done=!t.done; buzz(); save(); renderHoliday(); };
+      r.querySelector('.chk-sm').onclick=tog;
+      r.querySelector('span').onclick=tog;
+      r.querySelector('.hol-todo-del').onclick=function(){
+        h.todos=h.todos.filter(function(x){return x.id!==t.id;});
+        save(); renderHoliday();
+      };
+      tw.appendChild(r);
+    });
+  });
+  list.querySelectorAll('[data-edit]').forEach(function(b){
+    b.onclick=function(){
+      const h=DB.holidays.find(function(x){return x.id===b.getAttribute('data-edit');});
+      if(h) editHoliday(h);
+    };
+  });
+  list.querySelectorAll('[data-add-btn]').forEach(function(b){
+    b.onclick=function(){
+      addTodo(b.getAttribute('data-add-btn'),
+        list.querySelector('[data-add-todo="'+b.getAttribute('data-add-btn')+'"]'));
+    };
+  });
+  list.querySelectorAll('[data-add-todo]').forEach(function(inp){
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter') addTodo(inp.getAttribute('data-add-todo'),inp);
+    });
+  });
+}
+function addTodo(holidayId,inp){
+  if(!inp) return;
+  const txt=inp.value.trim();
+  if(!txt) return;
+  const h=DB.holidays.find(function(x){return x.id===holidayId;});
+  if(!h) return;
+  if(!h.todos) h.todos=[];
+  h.todos.push({id:uid(),text:txt,done:false});
+  save(); renderHoliday();
+}
+function editHoliday(hol){
+  const isNew=!hol;
+  hol=hol||{id:uid(),name:'',place:'',start:'',end:'',notes:'',todos:[]};
+  openSheet(
+    '<h3>'+(isNew?'New':'Edit')+' holiday</h3>'+
+    field('Trip name','h-name',hol.name,{ph:'Goa long weekend'})+
+    field('Destination','h-place',hol.place,{ph:'Where are you going?'})+
+    '<div class="field-row">'+
+      field('Start date','h-start',hol.start,{type:'date'})+
+      field('End date','h-end',hol.end,{type:'date'})+'</div>'+
+    field('Notes','h-notes',hol.notes,{textarea:true,ph:'Flights, hotels, bookings, ideas\u2026'})+
+    '<div class="sheet-actions">'+
+      (isNew?'':'<button class="btn-danger" id="h-del">'+svg('trash','xs')+'</button>')+
+      '<button class="btn-primary" id="h-save">Save</button></div>'
+  );
+  document.getElementById('h-save').onclick=function(){
+    const n=val('h-name'); if(!n){ toast('Add a trip name'); return; }
+    const st=val('h-start'), en=val('h-end');
+    if(st && en && en<st){ toast('End date is before start date'); return; }
+    hol.name=n; hol.place=val('h-place');
+    hol.start=st; hol.end=en; hol.notes=val('h-notes');
+    if(isNew) DB.holidays.push(hol);
+    save(); closeSheet(); renderHoliday();
+    toast(isNew?'Holiday added':'Holiday updated');
+  };
+  if(!isNew) document.getElementById('h-del').onclick=function(){
+    DB.holidays=DB.holidays.filter(function(x){return x.id!==hol.id;});
+    save(); closeSheet(); renderHoliday(); toast('Holiday removed');
+  };
+}
+
+/* ---------- utils ---------- */
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+
+/* ---------- render dispatch ---------- */
+function renderAll(){
+  if(activeTab==='planner') renderPlanner();
+  else if(activeTab==='diet') renderDiet();
+  else if(activeTab==='workout') renderWorkout();
+  else if(activeTab==='podcasts') renderPodcasts();
+  else if(activeTab==='progress') renderProgress();
+  else if(activeTab==='holiday') renderHoliday();
+}
+
+/* ---------- wire static controls ---------- */
+function wireControls(){
+  document.getElementById('theme-btn').onclick=toggleTheme;
+  document.getElementById('settings-btn').innerHTML=svg('settings','sm');
+  document.getElementById('settings-btn').onclick=openSettings;
+  document.getElementById('prev-day').innerHTML=svg('chevL','sm');
+  document.getElementById('next-day').innerHTML=svg('chevR','sm');
+  document.getElementById('prev-day').onclick=function(){ offset--; renderPlanner(); };
+  document.getElementById('next-day').onclick=function(){ offset++; renderPlanner(); };
+  document.getElementById('jump-today').onclick=function(){ offset=0; renderPlanner(); };
+
+  document.getElementById('day-notes').addEventListener('input',function(){
+    getDay(offset).notes=this.value; save();
+  });
+
+  document.querySelectorAll('[data-add]').forEach(function(b){
+    b.onclick=function(){
+      const t=b.getAttribute('data-add');
+      if(t==='meal') editMeal(null);
+      else if(t==='exercise') editExercise(null);
+      else if(t==='podcast') editPodcast(null);
+      else if(t==='holiday') editHoliday(null);
+      else editBlock(t,null); // morning/office/evening
+    };
+  });
+
+  const wlog=document.getElementById('log-weight');
+  wlog.onclick=function(){
+    const v=parseFloat(document.getElementById('weight-input').value);
+    if(isNaN(v)||v<25||v>300){ toast('Enter a valid weight'); return; }
+    DB.weight.push({val:v,ts:Date.now()});
+    document.getElementById('weight-input').value='';
+    DB.streak[keyOf(new Date())]=true; // logging counts as a habit
+    save(); renderProgress(); buzz(); toast('Weight logged');
+  };
+  document.getElementById('weight-input').addEventListener('keydown',function(e){
+    if(e.key==='Enter') wlog.click();
+  });
+}
+
+/* ---------- PWA manifest (inline blob, offline) ---------- */
+function injectManifest(){
+  try{
+    const icon="data:image/svg+xml,"+encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'+
+      '<rect width="512" height="512" rx="112" fill="#5B4FCF"/>'+
+      '<path d="M150 262l66 66 146-156" stroke="white" stroke-width="40" '+
+      'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    const manifest={
+      name:'Life Planner', short_name:'Planner', start_url:'.', display:'standalone',
+      background_color:'#FBFAF8', theme_color:'#5B4FCF',
+      icons:[{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'any'}]
+    };
+    const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+    const link=document.createElement('link');
+    link.rel='manifest'; link.href=URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  }catch(e){}
+}
+
+/* ---------- boot ---------- */
+load();
+applyTheme();
+injectManifest();
+buildNav();
+wireControls();
+switchTab('planner');
+initReminders();
+</script>
+</body>
+</html>
